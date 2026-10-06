@@ -28,7 +28,10 @@ export async function POST(req: Request) {
     const body = await req.json();
     const { slipData, userId, userPlan } = body;
 
-    const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
+    const host = req.headers.get('host') || 'localhost:3000';
+    const protocol = host.includes('localhost') ? 'http' : 'https';
+    const appUrl = process.env.NEXT_PUBLIC_APP_URL || `${protocol}://${host}`;
+    
     const encodedData = Buffer.from(JSON.stringify(slipData)).toString('base64');
     
     // Add Secret Token to prevent public access
@@ -86,7 +89,8 @@ export async function POST(req: Request) {
     });
 
   } catch (error: any) {
-    console.error('Backend Receipt Generation Error:', error);
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    console.error('Backend Receipt Generation Error:', error.message || error);
+    if (error.stack) console.error(error.stack);
+    return NextResponse.json({ error: error.message || 'Unknown error' }, { status: 500 });
   }
 }
