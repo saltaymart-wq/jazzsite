@@ -30,7 +30,10 @@ export async function POST(req: Request) {
 
     const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
     const encodedData = Buffer.from(JSON.stringify(slipData)).toString('base64');
-    const renderUrl = `${appUrl}/render-slip?data=${encodedData}`;
+    
+    // Add Secret Token to prevent public access
+    const renderToken = process.env.RENDER_SECRET_TOKEN || 'secure_render_84f93a2c';
+    const renderUrl = `${appUrl}/render-slip?data=${encodedData}&token=${renderToken}`;
 
     // 2. Launch Puppeteer
     const browser = await getBrowser();
