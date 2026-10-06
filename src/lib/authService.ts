@@ -226,3 +226,35 @@ export const updateUserPlanInDb = async (
 
   return updatedUser;
 };
+
+export const syncUserFromCloud = async (user: UserProfile): Promise<UserProfile | null> => {
+  try {
+    const { data, error } = await supabase
+      .from('profiles')
+      .select('plan')
+      .eq('id', user.id)
+      .single();
+      
+    if (data && !error && data.plan !== user.plan) {
+      const users = getAllUsers();
+      let updatedUser: UserProfile | null = null;
+
+      const updatedUsers = users.map((u) => {
+        if (u.id === user.id) {
+          updatedUser = { ...u, plan: data.plan as UserPlan };
+          return updatedUser;
+        }
+        return u;
+      });
+
+      if (updatedUser) {
+        saveUsers(updatedUsers);
+        saveCurrentUser(updatedUser);
+        return updatedUser;
+      }
+    }
+  } catch (e) {
+    console.error('Failed to sync user from cloud:', e);
+  }
+  return null;
+};

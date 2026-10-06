@@ -4,7 +4,7 @@ import { SlipData, SlipProvider } from './types/slip';
 import { PRESETS } from './data/presets';
 import { AdminSettings, UserUsageStats, DEFAULT_ADMIN_SETTINGS } from './types/admin';
 import { UserProfile } from './types/auth';
-import { getCurrentUser, saveCurrentUser } from './lib/authService';
+import { getCurrentUser, saveCurrentUser, syncUserFromCloud } from './lib/authService';
 import { fetchAdminSettings, saveAdminSettings, recordAuditSlip } from './lib/adminService';
 import { Navbar } from './components/Navbar';
 import { ControlConsole } from './components/ControlConsole';
@@ -153,6 +153,26 @@ export default function App() {
       setAdminSettings(cloudSettings);
     });
   }, []);
+
+  // Sync Current User Plan from Cloud
+  useEffect(() => {
+    if (!currentUser) return;
+    
+    const checkSync = async () => {
+      const updated = await syncUserFromCloud(currentUser);
+      if (updated) {
+        setCurrentUser(updated);
+        // Optional: show Toast that admin upgraded them!
+      }
+    };
+    
+    // Check immediately on mount
+    checkSync();
+    
+    // Then check every 15 seconds
+    const interval = setInterval(checkSync, 15000);
+    return () => clearInterval(interval);
+  }, [currentUser?.id, currentUser?.plan]);
 
   // Save Admin Settings
   useEffect(() => {
