@@ -4,24 +4,57 @@ import { jwtVerify } from 'jose';
 
 const JWT_SECRET = new TextEncoder().encode(process.env.JWT_SECRET || 'super_secret_admin_key_for_hmac_256');
 
+// Simple In-Memory Rate Limiter Map (Resets on server restart/isolate cycle)
+const rateLimitMap = new Map();
+const RATE_LIMIT_WINDOW = 60 * 1000; // 1 minute
+const MAX_REQUESTS = 100; // Max 100 requests per IP per minute
+
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  const ip = request.ip || request.headers.get('x-forwarded-for') || 'unknown';
 
-  // 1. Basic Security: Block suspicious User-Agents on API routes
+  // --- 1. API RATE LIMITING (DDoS Protection) ---
+  if (pathname.startsWith('/api/')) {
+    const currentWindow = Math.floor(Date.now() / RATE_LIMIT_WINDOW);
+    const key = `${ip}-${currentWindow}`;
+    const requestsCount = rateLimitMap.get(key) || 0;
+
+    if (requestsCount >= MAX_REQUESTS) {
+      return NextResponse.json({ error: 'Too Many Requests (Rate Limit Exceeded)' }, { status: 429 });
+    }
+    rateLimitMap.set(key, requestsCount + 1);
+  }
+
+  // --- 2. CSRF & API SECURITY (Anti-Bot & Direct Access) ---
   if (pathname.startsWith('/api/')) {
     const userAgent = request.headers.get('user-agent') || '';
-    const isSuspicious = !userAgent || userAgent.includes('curl') || userAgent.includes('Wget');
+    const isSuspicious = !userAgent || userAgent.includes('curl') || userAgent.includes('Wget') || userAgent.includes('PostmanRuntime');
+    
+    // Check Origin for CSRF protection on API POST requests
+    if (request.method === 'POST') {
+      const origin = request.headers.get('origin');
+      const host = request.headers.get('host');
+      // If origin is present and doesn't match host, reject (CSRF)
+      if (origin && !origin.includes(host || '')) {
+         return NextResponse.json({ error: 'CSRF token mismatch or Invalid Origin' }, { status: 403 });
+      }
+    }
     
     if (isSuspicious) {
-      return NextResponse.json({ error: 'Direct API access forbidden.' }, { status: 403 });
+      return NextResponse.json({ error: 'Direct API access or bots forbidden.' }, { status: 403 });
     }
   }
 
-  // 2. Protect Admin APIs 
+  // --- 3. LARGE PAYLOAD PROTECTION (Out of limit data) ---
+  const contentLength = request.headers.get('content-length');
+  if (contentLength && parseInt(contentLength, 10) > 2 * 1024 * 1024) { // 2MB limit
+    return NextResponse.json({ error: 'Payload Too Large' }, { status: 413 });
+  }
+
+  // --- 4. SECURE ADMIN APIS (Authentication) ---
   const isAdminAction = pathname.startsWith('/api/admin/') && !pathname.endsWith('/login');
 
   if (isAdminAction) {
-    // 3. Verify JWT (HMAC-256)
     const token = request.cookies.get('admin_session')?.value;
     
     if (!token) {
