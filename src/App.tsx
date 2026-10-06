@@ -514,7 +514,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#FFF8F8] text-[#1E1B1C] flex flex-col font-sans antialiased pb-20 lg:pb-0">
+    <div className="min-h-screen bg-[#FFF8F8] text-[#1E1B1C] flex flex-col font-sans antialiased pb-20 lg:pb-0 overflow-x-hidden w-full relative">
       {/* Welcome Intro Animation with Creator Photo */}
       {showWelcome && (
         <WelcomeAnimation onComplete={handleWelcomeComplete} />
