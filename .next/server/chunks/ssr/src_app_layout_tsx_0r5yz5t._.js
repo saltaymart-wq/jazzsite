@@ -1,0 +1,3 @@
+module.exports=[27572,a=>{"use strict";var b=a.i(7997);a.s(["default",0,function({children:a}){return(0,b.jsxs)("html",{lang:"en",children:[(0,b.jsxs)("head",{children:[(0,b.jsx)("link",{href:"https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap",rel:"stylesheet"}),(0,b.jsx)("link",{rel:"icon",type:"image/svg+xml",href:"/icon.svg"}),(0,b.jsx)("link",{rel:"manifest",href:"/manifest.json"})]}),(0,b.jsx)("body",{children:a})]})},"metadata",0,{title:"Crimson Ledger - Fintech Receipt Studio",description:"Next-gen receipt generator"}])},50645,function(a){a.n(a.i(27572))}];
+
+//# sourceMappingURL=src_app_layout_tsx_0r5yz5t._.js.map

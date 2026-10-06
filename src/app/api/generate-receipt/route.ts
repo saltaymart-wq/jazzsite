@@ -1,0 +1,82 @@
+import { NextResponse } from 'next/server';
+import puppeteer from 'puppeteer';
+import ImageKit from 'imagekit';
+import { supabaseAdmin } from '../../../lib/supabase-server';
+
+// Initialize ImageKit
+const imagekit = new ImageKit({
+  publicKey: process.env.IMAGEKIT_PUBLIC_KEY || '',
+  privateKey: process.env.IMAGEKIT_PRIVATE_KEY || '',
+  urlEndpoint: process.env.IMAGEKIT_URL_ENDPOINT || '',
+});
+
+export async function POST(req: Request) {
+  try {
+    const body = await req.json();
+    const { slipData, userId, userPlan } = body;
+
+    // 1. Save slip data temporarily or generate a secure token
+    // For this example, we'll assume the app is running on localhost or a known domain
+    const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
+    
+    // We encode the data to pass to the render page
+    const encodedData = Buffer.from(JSON.stringify(slipData)).toString('base64');
+    const renderUrl = `${appUrl}/render-slip?data=${encodedData}`;
+
+    // 2. Launch Puppeteer
+    const browser = await puppeteer.launch({
+      headless: true,
+      args: ['--no-sandbox', '--disable-setuid-sandbox']
+    });
+    
+    const page = await browser.newPage();
+    await page.setViewport({ width: 600, height: 1200, deviceScaleFactor: 2 });
+    
+    // 3. Visit the hidden render page
+    await page.goto(renderUrl, { waitUntil: 'networkidle0' });
+    
+    // 4. Find the slip container and take a screenshot
+    const slipElement = await page.$('#slip-render-container');
+    if (!slipElement) {
+      await browser.close();
+      return NextResponse.json({ error: 'Failed to render slip on backend' }, { status: 500 });
+    }
+
+    const imageBuffer = await slipElement.screenshot({ type: 'jpeg', quality: 90 });
+    await browser.close();
+
+    // 5. Upload to ImageKit
+    const uploadResponse = await imagekit.upload({
+      file: imageBuffer, // buffer
+      fileName: `receipt_${slipData.tid || Date.now()}.jpg`,
+      folder: '/receipts',
+      tags: [userPlan || 'free', userId || 'guest']
+    });
+
+    // 6. Save to Supabase Audit Logs
+    const auditId = 'log-' + Date.now();
+    await supabaseAdmin.from('audit_slips').insert([{
+      id: auditId,
+      tid: slipData.tid,
+      provider: slipData.provider,
+      amount: slipData.amount,
+      sender_name: slipData.senderName,
+      receiver_name: slipData.recipientName,
+      user_email: userId || 'Guest',
+      user_plan: userPlan || 'guest',
+      image_url: uploadResponse.url, // Save ImageKit URL
+      created_at: new Date().toISOString(),
+    }]);
+
+    // 7. Return the ImageKit URL to the frontend
+    return NextResponse.json({ 
+      success: true, 
+      imageUrl: uploadResponse.url,
+      fileId: uploadResponse.fileId
+    });
+
+  } catch (error: any) {
+    console.error('Backend Receipt Generation Error:', error);
+    return NextResponse.json({ error: error.message }, { status: 500 });
+  }
+}

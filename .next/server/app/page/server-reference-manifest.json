@@ -1,0 +1,49 @@
+{
+  "node": {
+    "783620b46c731517e87f9cf4167b347abe2a81d118": {
+      "workers": {
+        "app/page": {
+          "moduleId": 3403,
+          "async": false,
+          "codeHash": null
+        }
+      },
+      "exportedName": "serverUpdateUserPlan",
+      "filename": "src/app/actions/admin.ts"
+    },
+    "6088df7fc154c1c3863e755495252087ebda0ce73e": {
+      "workers": {
+        "app/page": {
+          "moduleId": 3403,
+          "async": false,
+          "codeHash": null
+        }
+      },
+      "exportedName": "serverDeleteUser",
+      "filename": "src/app/actions/admin.ts"
+    },
+    "60759f1a9ef63c281c3446e08208eaefc1211e6989": {
+      "workers": {
+        "app/page": {
+          "moduleId": 3403,
+          "async": false,
+          "codeHash": null
+        }
+      },
+      "exportedName": "serverUpdateAdminSettings",
+      "filename": "src/app/actions/admin.ts"
+    },
+    "60e762e6f14b20954009ca88166769bfa4808de69d": {
+      "workers": {
+        "app/page": {
+          "moduleId": 3403,
+          "async": false,
+          "codeHash": null
+        }
+      },
+      "exportedName": "serverCreateUser",
+      "filename": "src/app/actions/admin.ts"
+    }
+  },
+  "edge": {}
+}
