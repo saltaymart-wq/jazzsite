@@ -1,7 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://wkkczzrsgakefciaqcqf.supabase.co';
-const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
+const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || 'dummy_key_for_build_only';
 
 // This client bypasses RLS completely. ONLY use this in Server Actions or API routes.
 export const supabaseAdmin = createClient(supabaseUrl, supabaseServiceKey, {
