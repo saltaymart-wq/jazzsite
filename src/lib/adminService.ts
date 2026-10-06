@@ -66,46 +66,35 @@ export async function fetchAdminSettings(): Promise<AdminSettings> {
 /**
  * Save Admin Settings: updates localStorage and Supabase
  */
-export async function saveAdminSettings(settings: AdminSettings): Promise<boolean> {
-  localStorage.setItem(ADMIN_STORAGE_KEY, JSON.stringify(settings));
-
-  try {
-    const fullPayload: any = {
-      id: 'global',
-      admin_pin: settings.adminPin,
-      daily_slip_limit: settings.dailySlipLimit,
-      free_tier_daily_limit: settings.freeTierDailyLimit,
-      pro_tier_daily_limit: settings.proTierDailyLimit,
-      premium_tier_daily_limit: settings.premiumTierDailyLimit,
-      enforce_limit: settings.enforceLimit,
-      enforce_watermark: settings.enforceWatermark,
-      watermark_brand_text: settings.watermarkBrandText,
-      allow_classic_engines: settings.allowClassicEngines,
-      enabled_providers: settings.enabledProviders,
-      broadcast_banner: settings.broadcastBanner,
-      updated_at: new Date().toISOString(),
-    };
-
-    const { error } = await supabase.from('admin_settings').upsert(fullPayload);
-
-    if (error) {
-      console.warn('Supabase admin_settings upsert error, trying minimal fallback payload:', error.message);
-      const minimalPayload: any = {
+  export async function saveAdminSettings(settings: AdminSettings, pin: string = 'saqib786'): Promise<boolean> {
+    localStorage.setItem(ADMIN_STORAGE_KEY, JSON.stringify(settings));
+  
+    try {
+      const fullPayload: any = {
         id: 'global',
         admin_pin: settings.adminPin,
         daily_slip_limit: settings.dailySlipLimit,
+        free_tier_daily_limit: settings.freeTierDailyLimit,
+        pro_tier_daily_limit: settings.proTierDailyLimit,
+        premium_tier_daily_limit: settings.premiumTierDailyLimit,
         enforce_limit: settings.enforceLimit,
+        enforce_watermark: settings.enforceWatermark,
+        watermark_brand_text: settings.watermarkBrandText,
+        allow_classic_engines: settings.allowClassicEngines,
+        enabled_providers: settings.enabledProviders,
+        broadcast_banner: settings.broadcastBanner,
         updated_at: new Date().toISOString(),
       };
-      await supabase.from('admin_settings').upsert(minimalPayload);
+  
+      const { serverUpdateAdminSettings } = await import('../app/actions/admin');
+      await serverUpdateAdminSettings(pin, fullPayload);
+  
+      return true;
+    } catch (err) {
+      console.warn('Server Action admin_settings notice:', err);
       return true;
     }
-    return true;
-  } catch (err) {
-    console.warn('Supabase admin_settings network notice:', err);
-    return true;
   }
-}
 
 /**
  * Fetch All Users: reads from Supabase profiles, merges with local cache
@@ -178,32 +167,21 @@ export async function adminUpdateUserPlan(
   userId: string,
   newPlan: UserPlan,
   durationDays: number | null = 30,
-  customDailyLimit?: number
+  customDailyLimit?: number,
+  pin: string = 'saqib786'
 ): Promise<boolean> {
   const expiresAt =
     durationDays && durationDays > 0
       ? new Date(Date.now() + durationDays * 24 * 60 * 60 * 1000).toISOString()
       : null;
 
-  // 1. Update Supabase
+  // 1. Update Supabase via Server Action
   try {
-    const updatePayload: any = {
-      plan: newPlan,
-      expires_at: expiresAt,
-    };
-    if (customDailyLimit !== undefined) {
-      updatePayload.custom_daily_limit = customDailyLimit;
-    }
-
-    const { error } = await supabase
-      .from('profiles')
-      .update(updatePayload)
-      .or(`id.eq.${userId},custom_id.eq.${userId},email.eq.${userId}`);
-
-    if (error) {
-      console.warn('Supabase profile update warning:', error.message);
-    }
-  } catch (e) {}
+    const { serverUpdateUserPlan } = await import('../app/actions/admin');
+    await serverUpdateUserPlan(pin, userId, newPlan, customDailyLimit);
+  } catch (e) {
+    console.warn('Server Action Profile Update Failed:', e);
+  }
 
   // 2. Update LocalStorage
   const saved = localStorage.getItem(USERS_STORAGE_KEY);
@@ -231,35 +209,36 @@ export async function adminUpdateUserPlan(
 /**
  * Create a new user manually from Admin Panel
  */
-export async function adminCreateUser(
-  email: string,
-  username: string,
-  plan: UserPlan,
-  durationDays = 30
-): Promise<UserProfile> {
-  const customId = `USR-${Math.floor(1000 + Math.random() * 9000)}`;
-  const authId = 'usr-' + Date.now();
-  const expiresAt =
-    plan === 'pro'
-      ? new Date(Date.now() + durationDays * 24 * 60 * 60 * 1000).toISOString()
-      : null;
-
-  const newUser: UserProfile = {
-    id: authId,
-    customId,
-    email: email.trim(),
-    username: username.trim() || email.split('@')[0],
-    plan,
-    createdAt: new Date().toISOString(),
-    expiresAt,
-    slipsCreatedToday: 0,
-    totalSlipsCreated: 0,
-  };
-
-  // Sync Supabase
-  try {
-    await supabase.from('profiles').insert([
-      {
+  export async function adminCreateUser(
+    email: string,
+    username: string,
+    plan: UserPlan,
+    durationDays = 30,
+    pin: string = 'saqib786'
+  ): Promise<UserProfile> {
+    const customId = `USR-${Math.floor(1000 + Math.random() * 9000)}`;
+    const authId = 'usr-' + Date.now();
+    const expiresAt =
+      plan === 'pro'
+        ? new Date(Date.now() + durationDays * 24 * 60 * 60 * 1000).toISOString()
+        : null;
+  
+    const newUser: UserProfile = {
+      id: authId,
+      customId,
+      email: email.trim(),
+      username: username.trim() || email.split('@')[0],
+      plan,
+      createdAt: new Date().toISOString(),
+      expiresAt,
+      slipsCreatedToday: 0,
+      totalSlipsCreated: 0,
+    };
+  
+    // Sync Supabase via Server Action
+    try {
+      const { serverCreateUser } = await import('../app/actions/admin');
+      await serverCreateUser(pin, {
         id: newUser.id,
         custom_id: newUser.customId,
         email: newUser.email,
@@ -269,9 +248,10 @@ export async function adminCreateUser(
         expires_at: newUser.expiresAt,
         slips_created_today: 0,
         total_slips_created: 0,
-      },
-    ]);
-  } catch (e) {}
+      });
+    } catch (e) {
+      console.warn('Server Action Create User Failed:', e);
+    }
 
   // Update localStorage
   const saved = localStorage.getItem(USERS_STORAGE_KEY);
@@ -290,13 +270,13 @@ export async function adminCreateUser(
 /**
  * Delete a user from Admin Panel
  */
-export async function adminDeleteUser(userId: string): Promise<boolean> {
+export async function adminDeleteUser(userId: string, pin: string = 'saqib786'): Promise<boolean> {
   try {
-    await supabase
-      .from('profiles')
-      .delete()
-      .or(`id.eq.${userId},custom_id.eq.${userId}`);
-  } catch (e) {}
+    const { serverDeleteUser } = await import('../app/actions/admin');
+    await serverDeleteUser(pin, userId);
+  } catch (e) {
+    console.warn('Server Action Delete User Failed:', e);
+  }
 
   const saved = localStorage.getItem(USERS_STORAGE_KEY);
   if (saved) {
