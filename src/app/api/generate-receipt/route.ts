@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
-import puppeteer from 'puppeteer';
+import puppeteer from 'puppeteer-core';
+import chromium from '@sparticuz/chromium';
 import ImageKit from 'imagekit';
 import { supabaseAdmin } from '../../../lib/supabase-server';
 
@@ -10,24 +11,31 @@ const imagekit = new ImageKit({
   urlEndpoint: process.env.IMAGEKIT_URL_ENDPOINT || '',
 });
 
+// Configure Chromium path for Vercel Serverless
+const getBrowser = async () => {
+  // If running locally on Windows/Mac, fallback to local Chrome
+  const isLocal = process.env.NODE_ENV === 'development';
+  const executablePath = isLocal ? undefined : await chromium.executablePath();
+  
+  return puppeteer.launch({
+    args: chromium.args,
+    defaultViewport: chromium.defaultViewport,
+    executablePath,
+    headless: true, // chromium.headless is sometimes buggy on new versions
+  });
+};
+
 export async function POST(req: Request) {
   try {
     const body = await req.json();
     const { slipData, userId, userPlan } = body;
 
-    // 1. Save slip data temporarily or generate a secure token
-    // For this example, we'll assume the app is running on localhost or a known domain
     const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
-    
-    // We encode the data to pass to the render page
     const encodedData = Buffer.from(JSON.stringify(slipData)).toString('base64');
     const renderUrl = `${appUrl}/render-slip?data=${encodedData}`;
 
     // 2. Launch Puppeteer
-    const browser = await puppeteer.launch({
-      headless: true,
-      args: ['--no-sandbox', '--disable-setuid-sandbox']
-    });
+    const browser = await getBrowser();
     
     const page = await browser.newPage();
     await page.setViewport({ width: 600, height: 1200, deviceScaleFactor: 2 });

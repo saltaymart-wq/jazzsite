@@ -1,7 +1,7 @@
 "use client";
 import { useSearchParams } from 'next/navigation';
 import { Suspense } from 'react';
-import SlipRenderer from '../../components/slips/SlipRenderer';
+import { SlipRenderer } from '../../components/slips/SlipRenderer';
 import { SlipData } from '../../types/slip';
 
 function RenderSlipContent() {
