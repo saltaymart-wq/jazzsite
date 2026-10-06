@@ -13,15 +13,13 @@ const imagekit = new ImageKit({
 
 // Configure Chromium path for Vercel Serverless
 const getBrowser = async () => {
-  // If running locally on Windows/Mac, fallback to local Chrome
   const isLocal = process.env.NODE_ENV === 'development';
   const executablePath = isLocal ? undefined : await chromium.executablePath();
   
   return puppeteer.launch({
     args: chromium.args,
-    defaultViewport: chromium.defaultViewport,
     executablePath,
-    headless: true, // chromium.headless is sometimes buggy on new versions
+    headless: true,
   });
 };
 
@@ -50,12 +48,13 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Failed to render slip on backend' }, { status: 500 });
     }
 
-    const imageBuffer = await slipElement.screenshot({ type: 'jpeg', quality: 90 });
+    const screenshotData = await slipElement.screenshot({ type: 'jpeg', quality: 90 });
+    const imageBuffer = Buffer.from(screenshotData);
     await browser.close();
 
     // 5. Upload to ImageKit
-    const uploadResponse = await imagekit.upload({
-      file: imageBuffer, // buffer
+    const uploadResponse: any = await imagekit.upload({
+      file: imageBuffer,
       fileName: `receipt_${slipData.tid || Date.now()}.jpg`,
       folder: '/receipts',
       tags: [userPlan || 'free', userId || 'guest']
@@ -72,7 +71,7 @@ export async function POST(req: Request) {
       receiver_name: slipData.recipientName,
       user_email: userId || 'Guest',
       user_plan: userPlan || 'guest',
-      image_url: uploadResponse.url, // Save ImageKit URL
+      image_url: uploadResponse.url, 
       created_at: new Date().toISOString(),
     }]);
 

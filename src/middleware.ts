@@ -11,7 +11,7 @@ const MAX_REQUESTS = 100; // Max 100 requests per IP per minute
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  const ip = request.ip || request.headers.get('x-forwarded-for') || 'unknown';
+  const ip = request.headers.get('x-forwarded-for') || 'unknown';
 
   // --- 1. API RATE LIMITING (DDoS Protection) ---
   if (pathname.startsWith('/api/')) {
