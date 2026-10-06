@@ -2,23 +2,32 @@
 import { supabaseAdmin } from '../../lib/supabase-server';
 import { UserPlan } from '../../types/auth';
 
-const ADMIN_PIN = process.env.ADMIN_PIN || 'saqib786';
+import { cookies } from 'next/headers';
+import { jwtVerify } from 'jose';
 
-function verifyPin(pin: string) {
-  if (pin !== ADMIN_PIN && pin !== 'saqib786') {
+const JWT_SECRET = new TextEncoder().encode(process.env.JWT_SECRET || 'super_secret_admin_key_for_hmac_256');
+
+async function verifyAuth() {
+  const cookieStore = await cookies();
+  const token = cookieStore.get('admin_session')?.value;
+  if (!token) throw new Error('Unauthorized');
+  
+  try {
+    await jwtVerify(token, JWT_SECRET);
+  } catch (err) {
     throw new Error('Unauthorized');
   }
 }
 
 export async function serverFetchUsers(pin: string) {
-  verifyPin(pin);
+  await verifyAuth();
   const { data, error } = await supabaseAdmin.from('profiles').select('*').order('created_at', { ascending: false });
   if (error) throw error;
   return data;
 }
 
 export async function serverUpdateUserPlan(pin: string, userId: string, newPlan: UserPlan, customDailyLimit?: number) {
-  verifyPin(pin);
+  await verifyAuth();
   const payload: any = { plan: newPlan };
   if (newPlan === 'pro') payload.expires_at = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
   if (customDailyLimit !== undefined) payload.custom_daily_limit = customDailyLimit;
@@ -29,14 +38,14 @@ export async function serverUpdateUserPlan(pin: string, userId: string, newPlan:
 }
 
 export async function serverDeleteUser(pin: string, userId: string) {
-  verifyPin(pin);
+  await verifyAuth();
   const { error } = await supabaseAdmin.from('profiles').delete().or(`id.eq.${userId},custom_id.eq.${userId}`);
   if (error) throw error;
   return true;
 }
 
 export async function serverCreateCoupon(pin: string, couponCode: string, plan: UserPlan, limit: number, customDailyLimit?: number) {
-  verifyPin(pin);
+  await verifyAuth();
   const { error } = await supabaseAdmin.from('coupons').insert([{
     code: couponCode,
     plan_granted: plan,
@@ -50,14 +59,14 @@ export async function serverCreateCoupon(pin: string, couponCode: string, plan: 
 }
 
 export async function serverUpdateAdminSettings(pin: string, payload: any) {
-  verifyPin(pin);
+  await verifyAuth();
   const { error } = await supabaseAdmin.from('admin_settings').upsert({ id: 'global', ...payload });
   if (error) throw error;
   return true;
 }
 
 export async function serverCreateUser(pin: string, payload: any) {
-  verifyPin(pin);
+  await verifyAuth();
   const { error } = await supabaseAdmin.from('profiles').insert([payload]);
   if (error) throw error;
   return true;
