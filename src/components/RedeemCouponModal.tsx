@@ -106,7 +106,7 @@ export const RedeemCouponModal: React.FC<Props> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs animate-in fade-in duration-200">
-      <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-gray-200 relative overflow-hidden space-y-5">
+      <div className="bg-white rounded-3xl max-w-md max-h-[90vh] overflow-y-auto w-full p-6 shadow-2xl border border-gray-200 relative space-y-5">
         {/* Top Gradient Stripe */}
         <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-[#84142D] via-amber-400 to-[#00A859]" />
 

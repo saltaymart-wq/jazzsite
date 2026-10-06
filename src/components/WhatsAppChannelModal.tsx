@@ -16,7 +16,7 @@ export const WhatsAppChannelModal: React.FC<Props> = ({ isOpen, onClose }) => {
   return (
     <div className="fixed inset-0 z-[110] bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-200">
       <div 
-        className="w-full max-w-sm bg-white rounded-3xl p-6 sm:p-7 shadow-2xl border border-emerald-100 text-center relative overflow-hidden animate-in zoom-in-95 duration-200"
+        className="w-full max-w-sm max-h-[90vh] overflow-y-auto bg-white rounded-3xl p-6 sm:p-7 shadow-2xl border border-emerald-100 text-center relative animate-in zoom-in-95 duration-200"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Subtle decorative top border in official WhatsApp green */}

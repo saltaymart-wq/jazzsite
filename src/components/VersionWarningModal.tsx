@@ -25,7 +25,7 @@ export const VersionWarningModal: React.FC<Props> = ({
   return (
     <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-200">
       <div 
-        className="w-full max-w-md bg-white rounded-3xl p-6 sm:p-7 shadow-2xl border border-[#ECE6E7] text-left relative overflow-hidden animate-in zoom-in-95 duration-200"
+        className="w-full max-w-md max-h-[90vh] overflow-y-auto bg-white rounded-3xl p-6 sm:p-7 shadow-2xl border border-[#ECE6E7] text-left relative animate-in zoom-in-95 duration-200"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Subtle decorative top bar */}
