@@ -655,7 +655,7 @@ ON CONFLICT (code) DO NOTHING;
                   setEnteredPin(e.target.value);
                   setPinError(false);
                 }}
-                placeholder="Enter PIN (Default: saqib786)"
+                placeholder="Enter PIN"
                 autoFocus
                 className={`w-full px-4 py-3 bg-white/5 border rounded-2xl text-center text-sm font-mono tracking-widest text-white placeholder:text-gray-500 focus:outline-none focus:ring-2 transition-all ${
                   pinError
@@ -675,7 +675,7 @@ ON CONFLICT (code) DO NOTHING;
             {pinError && (
               <p className="text-xs font-semibold text-rose-400 flex items-center justify-center gap-1">
                 <AlertTriangle className="w-3.5 h-3.5" />
-                Incorrect Admin PIN. Default is &quot;saqib786&quot;.
+                Incorrect Admin PIN.
               </p>
             )}
 
@@ -1395,7 +1395,7 @@ ON CONFLICT (code) DO NOTHING;
                 </span>
               </div>
               <p className="text-xs text-gray-500 mt-0.5">
-                Generate 4-Digit Pro codes (15 slips/day), 5-Digit Premium codes (unlimited), or Custom Quota coupons. Set user limits &amp; expiry.
+                Generate Pro codes (15 slips/day), Premium codes (unlimited), or Custom Quota coupons. Set user limits &amp; expiry.
               </p>
             </div>
 
@@ -1407,7 +1407,7 @@ ON CONFLICT (code) DO NOTHING;
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 text-xs font-extrabold transition-all cursor-pointer"
               >
                 <Zap className="w-3.5 h-3.5 text-blue-600" />
-                <span>+ 4-Digit Pro Code</span>
+                <span>+ Pro Code</span>
               </button>
               <button
                 type="button"
@@ -1415,7 +1415,7 @@ ON CONFLICT (code) DO NOTHING;
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 text-xs font-black transition-all cursor-pointer"
               >
                 <Crown className="w-3.5 h-3.5 text-amber-600" />
-                <span>+ 5-Digit Premium Code</span>
+                <span>+ Premium Code</span>
               </button>
               <button
                 type="button"
@@ -1446,7 +1446,7 @@ ON CONFLICT (code) DO NOTHING;
                 couponFilter === 'pro' ? 'bg-blue-600 text-white shadow-xs' : 'text-blue-800'
               }`}
             >
-              Pro 4-Digit ({couponsList.filter((c) => c.type === 'pro').length})
+              Pro ({couponsList.filter((c) => c.type === 'pro').length})
             </button>
             <button
               type="button"
@@ -1455,7 +1455,7 @@ ON CONFLICT (code) DO NOTHING;
                 couponFilter === 'premium' ? 'bg-amber-500 text-white shadow-xs' : 'text-amber-800'
               }`}
             >
-              Premium 5-Digit ({couponsList.filter((c) => c.type === 'premium').length})
+              Premium ({couponsList.filter((c) => c.type === 'premium').length})
             </button>
             <button
               type="button"
@@ -1521,13 +1521,13 @@ ON CONFLICT (code) DO NOTHING;
                           {c.type === 'pro' && (
                             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-800 border border-blue-300 font-extrabold text-[10px]">
                               <Zap className="w-3 h-3 text-blue-600" />
-                              PRO (4-DIGIT)
+                              PRO
                             </span>
                           )}
                           {c.type === 'premium' && (
                             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-900 border border-amber-300 font-black text-[10px]">
                               <Crown className="w-3 h-3 text-amber-600" />
-                              PREMIUM (5-DIGIT)
+                              PREMIUM
                             </span>
                           )}
                           {c.type === 'custom' && (
@@ -2280,7 +2280,7 @@ ON CONFLICT (code) DO NOTHING;
                         : 'bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100'
                     }`}
                   >
-                    Pro (4-Digit)
+                    Pro
                   </button>
                   <button
                     type="button"

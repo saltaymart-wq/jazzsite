@@ -220,11 +220,11 @@ export const RedeemCouponModal: React.FC<Props> = ({
         {/* Coupon Perks Info */}
         <div className="pt-2 border-t border-gray-100 grid grid-cols-3 gap-2 text-center text-[10px]">
           <div className="p-2 rounded-xl bg-gray-50 border border-gray-100">
-            <span className="font-black text-blue-700 block">4-Digit Pro</span>
+            <span className="font-black text-blue-700 block">Pro Plan</span>
             <span className="text-gray-500">15 Slips/Day</span>
           </div>
           <div className="p-2 rounded-xl bg-gray-50 border border-gray-100">
-            <span className="font-black text-amber-600 block">5-Digit Prem</span>
+            <span className="font-black text-amber-600 block">Premium Plan</span>
             <span className="text-gray-500">Unlimited Slips</span>
           </div>
           <div className="p-2 rounded-xl bg-gray-50 border border-gray-100">

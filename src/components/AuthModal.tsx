@@ -116,9 +116,7 @@ export const AuthModal: React.FC<Props> = ({
           <div>
             <div className="flex items-center gap-1.5">
               <span className="text-base font-extrabold text-[#1E1B1C]">Saqib<span className="text-[#84142D]">Studio</span></span>
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
-                Supabase Auth
-              </span>
+              
             </div>
             <p className="text-xs text-gray-500">
               {mode === 'login' ? 'Sign in to customize slips & edit fields' : 'Create an account to unlock full custom receipts'}
