@@ -36,6 +36,7 @@ export interface SlipData {
   deviceFrame: boolean;
   notes?: string;
   createdAt: number;
+  imageUrl?: string; // Stored backend ImageKit URL
 }
 
 export interface PresetConfig {

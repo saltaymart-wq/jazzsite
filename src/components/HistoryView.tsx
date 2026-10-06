@@ -127,8 +127,20 @@ export const HistoryView: React.FC<Props> = ({
                   className="flex-1 py-1.5 px-3 bg-[#84142D] hover:bg-[#6B1024] text-white font-bold text-xs rounded-lg transition-colors flex items-center justify-center gap-1 cursor-pointer"
                 >
                   <ExternalLink className="w-3.5 h-3.5" />
-                  Load into Studio
+                  Load
                 </button>
+                
+                {item.imageUrl && (
+                  <a
+                    href={item.imageUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex-1 py-1.5 px-3 bg-[#00A859] hover:bg-[#008F4C] text-white font-bold text-xs rounded-lg transition-colors flex items-center justify-center gap-1 cursor-pointer"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    Receipt
+                  </a>
+                )}
 
                 <button
                   type="button"

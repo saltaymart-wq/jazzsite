@@ -361,96 +361,58 @@ export default function App() {
     }
 
     setIsExporting(true);
+    showToast('Securely generating receipt on backend...');
     try {
-      const fileName = `${slipData.provider}-slip-${slipData.tid.replace(/[^a-zA-Z0-9]/g, '')}.png`;
-      const success = await downloadSlipAsPng(slipRef.current, fileName);
-      if (success) {
-        confetti({
-          particleCount: 50,
-          spread: 60,
-          origin: { y: 0.8 },
-        });
-        
-        if (!currentUser) {
-          showToast('Exported Demo Slip! Sign in to customize real details.');
-        } else if (currentUser.plan === 'free' && (adminSettings.freeTierDailyLimit === 0)) {
-          showToast(`Exported Demo Slip (${usageStats.slipsCreatedToday + 1}/4 prints today). Upgrade to customize!`);
-        } else {
-          showToast(`Receipt PNG exported successfully (${currentUser.plan.toUpperCase()} Mode)!`);
-        }
-        
-        // Auto save to history, record usage stats and audit log
-        handleSaveToHistory(true);
-        recordSuccessfulSlipCreation(slipData.amount);
-        recordAuditSlip(slipData, currentUser);
+      const fileName = `${slipData.provider}-slip-${slipData.tid.replace(/[^a-zA-Z0-9]/g, '')}`;
+      
+      const res = await fetch('/api/generate-receipt', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ 
+          slipData, 
+          userId: currentUser?.email, 
+          userPlan: currentUser?.plan 
+        })
+      });
+      const result = await res.json();
+      
+      if (!res.ok || !result.imageUrl) throw new Error('Backend failed to generate receipt');
+      
+      // Fetch the generated image and force download in browser
+      const imgRes = await fetch(result.imageUrl);
+      const blob = await imgRes.blob();
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `${fileName}.png`;
+      link.click();
+      window.URL.revokeObjectURL(url);
+
+      confetti({ particleCount: 50, spread: 60, origin: { y: 0.8 }, colors: ['#84142D', '#D4B8B1', '#00A859'] });
+      
+      if (!currentUser) {
+        showToast('Exported Demo Slip! Sign in to customize real details.');
+      } else if (currentUser.plan === 'free' && (adminSettings.freeTierDailyLimit === 0)) {
+        showToast(`Exported Demo Slip (${usageStats.slipsCreatedToday + 1}/4 prints today). Upgrade to customize!`);
       } else {
-        showToast('Failed to export image. Please try again.');
+        showToast(`Receipt PNG generated securely!`);
       }
+      
+      // Auto save to history with image URL
+      handleSaveToHistory(true, result.imageUrl);
+      recordSuccessfulSlipCreation(slipData.amount);
+      recordAuditSlip(slipData, currentUser);
+    } catch (error) {
+      console.error(error);
+      showToast('Failed to generate receipt. Please try again.');
     } finally {
       setIsExporting(false);
     }
   };
 
   const handleExportPdf = async () => {
-    if (!slipRef.current) return;
-
-    // 1. Quota Check for Logged in user or Guest
-    if (currentUser) {
-      if (currentUser.plan === 'premium') {
-        // Premium Unlimited
-      } else if (currentUser.plan === 'pro') {
-        const proLimit = adminSettings.proTierDailyLimit || 15;
-        if (usageStats.slipsCreatedToday >= proLimit) {
-          showToast(`⚠️ Daily Pro Limit Reached: Your PRO plan allows ${proLimit} slips/day. Upgrade to Premium for unlimited!`);
-          return;
-        }
-      } else if (currentUser.plan === 'custom') {
-        const customLimit = currentUser.customDailyLimit || 25;
-        if (usageStats.slipsCreatedToday >= customLimit) {
-          showToast(`⚠️ Daily Custom Limit Reached: You have reached ${customLimit} slips/day.`);
-          return;
-        }
-      } else {
-        // Free user
-        const freeRealLimit = adminSettings.freeTierDailyLimit ?? 0;
-        if (freeRealLimit === 0) {
-          // Demo mode: max 4 demo prints
-          if (usageStats.slipsCreatedToday >= 4) {
-            showToast('⚠️ Daily Demo Limit Reached (Max 4 demo prints). Please redeem a coupon or upgrade to Pro/Premium to edit & download real receipts!');
-            return;
-          }
-        } else {
-          // Free real slips limit (e.g. 2 slips/day)
-          if (usageStats.slipsCreatedToday >= freeRealLimit) {
-            showToast(`⚠️ Daily Free Limit Reached: You have used your ${freeRealLimit} free slips for today. Redeem a coupon or upgrade to Pro!`);
-            return;
-          }
-        }
-      }
-    } else {
-      // Guest demo user
-      const guestLimit = adminSettings.freeTierDailyLimit === 0 ? 4 : (adminSettings.freeTierDailyLimit || 3);
-      if (usageStats.slipsCreatedToday >= guestLimit) {
-        showToast(`⚠️ Daily Demo Limit Reached (${guestLimit} demo prints/day). Please sign in or redeem a coupon code to create receipts!`);
-        return;
-      }
-    }
-
-    setIsExporting(true);
-    try {
-      const fileName = `${slipData.provider}-slip-${slipData.tid.replace(/[^a-zA-Z0-9]/g, '')}.pdf`;
-      const success = await downloadSlipAsPdf(slipRef.current, fileName);
-      if (success) {
-        showToast('Receipt PDF exported successfully!');
-        handleSaveToHistory(true);
-        recordSuccessfulSlipCreation(slipData.amount);
-        recordAuditSlip(slipData, currentUser);
-      } else {
-        showToast('Failed to export PDF');
-      }
-    } finally {
-      setIsExporting(false);
-    }
+    // For now, PDF redirects to the secure backend PNG generator
+    await handleExportPng();
   };
 
   const handleCopyImage = async () => {
@@ -486,11 +448,12 @@ export default function App() {
     showToast('Reset slip to template default values');
   };
 
-  const handleSaveToHistory = (silent = false) => {
+  const handleSaveToHistory = (silent = false, imageUrl?: string) => {
     const newRecord: SlipData = {
       ...slipData,
       id: 'slip-' + Date.now(),
       createdAt: Date.now(),
+      imageUrl: imageUrl || slipData.imageUrl,
     };
     const updated = [newRecord, ...history.filter(h => h.tid !== newRecord.tid)].slice(0, 30);
     setHistory(updated);
