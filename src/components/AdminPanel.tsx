@@ -595,7 +595,7 @@ DROP POLICY IF EXISTS "Allow all coupon_redemptions" ON public.coupon_redemption
 
 -- IMPORTANT SECURITY FIX: Only allow users to read their own profile. Lock everything else down.
   -- The admin dashboard uses Server Actions (Service Key) which bypasses RLS safely.
-  CREATE POLICY "Users can read own profile" ON public.profiles FOR SELECT USING (auth.uid()::text = id);
+  CREATE POLICY "Users can read own profile" ON public.profiles FOR SELECT USING ((select auth.uid()::text) = id);
 
 -- 8. Seed Default Settings & Coupons (Safe Upsert)
 INSERT INTO public.admin_settings (id, admin_pin, free_tier_daily_limit, pro_tier_daily_limit, premium_tier_daily_limit)
