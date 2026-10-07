@@ -1,4 +1,5 @@
 import { supabase } from './supabase';
+import { adminFetchCoupons, adminCreateCoupon, adminUpdateCoupon, adminDeleteCoupon } from '../app/actions/directAdminCoupons';
 import { Coupon, CouponType, CouponRedemptionResult } from '../types/coupon';
 import { UserProfile, UserPlan } from '../types/auth';
 import { saveCurrentUser, getCurrentUser, saveUsers, getAllUsers } from './authService';
@@ -65,19 +66,9 @@ export async function fetchCoupons(): Promise<Coupon[]> {
   let localCoupons = getInitialCoupons();
 
   try {
-    const { data, error } = await supabase
-      .from('coupons')
-      .select('*')
-      .order('created_at', { ascending: false });
+    const { data, error } = await adminFetchCoupons();
 
-    if (error) {
-        if (typeof window !== 'undefined') alert('Supabase Fetch Error: ' + error.message);
-        console.error('Supabase Fetch Error:', error);
-      }
-      
-      if (data && data.length === 0) {
-        if (typeof window !== 'undefined') alert('Supabase Data is EMPTY! The database returned 0 coupons. This means RLS policies are blocking your browser because you are logged in, or the table is empty.');
-      }
+    
 
       if (data && !error && data.length > 0) {
       const mapped: Coupon[] = data.map((d: any) => ({
@@ -124,7 +115,7 @@ export async function createCoupon(coupon: Omit<Coupon, 'id' | 'createdAt' | 'us
 
   // 2. Supabase Cloud Sync
   try {
-    const { error } = await supabase.from('coupons').insert([{
+    const payload = {
           id: newCoupon.id,
           code: newCoupon.code.trim().toUpperCase(),
           type: newCoupon.type,
@@ -137,11 +128,9 @@ export async function createCoupon(coupon: Omit<Coupon, 'id' | 'createdAt' | 'us
           created_at: newCoupon.createdAt,
           expires_at: newCoupon.expiresAt || null,
           used_by_user_ids: [],
-        }]);
-      if (error) {
-        if (typeof window !== 'undefined') alert('Supabase Insert Error: ' + error.message + ' | Details: ' + error.details);
-        console.error('Supabase Insert Error:', error);
-      }
+        };
+        const { error } = await adminCreateCoupon(payload);
+      
   } catch (err) {
     console.warn('Supabase insert coupon notice:', err);
   }
@@ -166,7 +155,7 @@ export async function updateCoupon(id: string, updates: Partial<Coupon>): Promis
     if (updates.customSlipLimit !== undefined) payload.custom_slip_limit = updates.customSlipLimit;
     if (updates.isActive !== undefined) payload.is_active = updates.isActive;
 
-    await supabase.from('coupons').update(payload).eq('id', id);
+    await adminUpdateCoupon(id, payload);
   } catch (err) {}
 
   return true;
@@ -181,7 +170,7 @@ export async function deleteCoupon(id: string): Promise<boolean> {
   localStorage.setItem(COUPONS_STORAGE_KEY, JSON.stringify(filtered));
 
   try {
-    await supabase.from('coupons').delete().eq('id', id);
+    await adminDeleteCoupon(id);
   } catch (err) {}
 
   return true;
@@ -282,10 +271,7 @@ export async function redeemCoupon(
   localStorage.setItem(COUPONS_STORAGE_KEY, JSON.stringify(updatedCoupons));
 
   try {
-    await supabase.from('coupons').update({
-      used_count: updatedCoupon.usedCount,
-      used_by_user_ids: updatedUsedUsers,
-    }).eq('id', coupon.id);
+    await adminUpdateCoupon(coupon.id, { used_count: updatedCoupon.usedCount, used_by_user_ids: updatedUsedUsers });
 
     // Record in coupon_redemptions table
     await supabase.from('coupon_redemptions').insert([
