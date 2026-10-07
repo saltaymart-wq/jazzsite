@@ -25,8 +25,13 @@ export async function userRedeemCouponAction(
     return { success: false, message: 'This coupon code is currently disabled by Admin.' };
   }
 
-  if (coupon.uses_count >= coupon.max_uses) {
+  if (coupon.used_count >= coupon.max_uses) {
     return { success: false, message: `Coupon quota filled! This coupon had a limit of ${coupon.max_uses} users and is now expired.` };
+  }
+
+  const usedBy = Array.isArray(coupon.used_by_user_ids) ? coupon.used_by_user_ids : [];
+  if (usedBy.includes(userId)) {
+    return { success: false, message: 'You have already redeemed this coupon.' };
   }
 
   // Calculate new expiration date
@@ -55,10 +60,13 @@ export async function userRedeemCouponAction(
     return { success: false, message: 'Failed to apply coupon: ' + updateError.message };
   }
 
-  // Increment coupon uses
+  // Increment coupon uses and record user ID
   await supabaseAdmin
     .from('coupons')
-    .update({ uses_count: coupon.uses_count + 1 })
+    .update({ 
+      used_count: coupon.used_count + 1,
+      used_by_user_ids: [...usedBy, userId]
+    })
     .eq('id', coupon.id);
 
   return {

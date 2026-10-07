@@ -50,7 +50,7 @@ export async function serverCreateCoupon(pin: string, couponCode: string, plan: 
     code: couponCode,
     plan_granted: plan,
     max_uses: limit,
-    uses_count: 0,
+    used_count: 0,
     is_active: true,
     custom_daily_limit: customDailyLimit
   }]);

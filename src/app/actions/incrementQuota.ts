@@ -11,7 +11,7 @@ export async function incrementQuotaAction(userId: string): Promise<{ success: b
       .single();
 
     if (error || !profile) {
-      return { success: false, message: 'User not found in database.' };
+      return { success: false, message: 'DB Error: ' + (error?.message || 'User not found') };
     }
 
     const { data: adminSettings } = await supabaseAdmin.from('admin_settings').select('*').single();
