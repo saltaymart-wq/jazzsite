@@ -211,13 +211,15 @@ export const Navbar: React.FC<Props> = ({
                       <span className="text-[9px] font-black px-1.5 py-0.2 rounded-full bg-amber-100 text-amber-900 border border-amber-300">PREMIUM</span>
                     ) : currentUser.plan === 'pro' ? (
                       <span className="text-[9px] font-black px-1.5 py-0.2 rounded-full bg-blue-100 text-blue-900 border border-blue-300">PRO</span>
+                    ) : currentUser.plan === 'custom' ? (
+                      <span className="text-[9px] font-black px-1.5 py-0.2 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300">CUSTOM</span>
                     ) : (
                       <span className="text-[9px] font-bold px-1.5 py-0.2 rounded-full bg-gray-200 text-gray-700">FREE</span>
                     )}
                   </div>
                   <span className="hidden sm:block text-[9px] text-gray-400 font-mono">{currentUser.customId}</span>
                 </div>
-                {currentUser.plan === 'free' && onOpenUpgrade && (
+                {currentUser.plan !== 'premium' && onOpenUpgrade && (
                   <button
                     type="button"
                     onClick={onOpenUpgrade}
