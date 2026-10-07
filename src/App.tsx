@@ -693,14 +693,14 @@ export default function App() {
                       }
                     </strong>
                   </span>
-                  {currentUser.plan === 'free' && (
+                  {currentUser.plan !== 'premium' && (
                     <button
                       type="button"
                       onClick={() => setShowRedeemCouponModal(true)}
                       className="text-[11px] font-extrabold text-[#84142D] hover:underline cursor-pointer flex items-center gap-1"
                     >
-                      <Ticket className="w-3 h-3 text-[#84142D]" />
-                      <span>Redeem Coupon / Upgrade</span>
+                      <Crown className="w-3 h-3 text-[#84142D]" />
+                      <span>Upgrade Plan / Coupon</span>
                     </button>
                   )}
                 </div>
