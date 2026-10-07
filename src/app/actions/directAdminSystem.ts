@@ -10,11 +10,12 @@ async function verifyAdmin() {
     throw new Error('Unauthorized: No admin PIN provided');
   }
 
-  // Check against DB settings or default fallback
+  // Check against DB settings
   const { data } = await supabaseAdmin.from('admin_settings').select('admin_pin').single();
-  const validPin = data?.admin_pin || 'saqib786';
+  const validPin = data?.admin_pin;
 
-  if (pin !== validPin && pin !== 'saqib786') {
+  // We MUST have a valid PIN in DB to compare against.
+  if (!validPin || pin !== validPin) {
     throw new Error('Unauthorized: Invalid admin PIN');
   }
 }

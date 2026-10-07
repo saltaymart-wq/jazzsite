@@ -4,9 +4,9 @@ import { cookies } from 'next/headers';
 
 export async function verifyAdminLogin(pin: string) {
   const { data } = await supabaseAdmin.from('admin_settings').select('admin_pin').single();
-  const validPin = data?.admin_pin || 'saqib786';
+  const validPin = data?.admin_pin;
 
-  if (pin !== validPin && pin !== 'saqib786') {
+  if (!validPin || pin !== validPin) {
     return false;
   }
   
