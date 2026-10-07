@@ -514,6 +514,8 @@ CREATE TABLE IF NOT EXISTS public.profiles (
 
 ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS custom_daily_limit INT NULL;
 ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS redeemed_coupon_code VARCHAR(50) NULL;
+  ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS last_slip_date TIMESTAMPTZ NULL;
+  ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS total_slips_created INT DEFAULT 0;
 ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS slips_created_today INT DEFAULT 0 NOT NULL;
 ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS total_slips_created INT DEFAULT 0 NOT NULL;
 ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS expires_at TIMESTAMPTZ NULL;

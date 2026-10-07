@@ -360,41 +360,20 @@ export default function App() {
   const handleExportPng = async () => {
     if (!slipRef.current) return;
 
-    // 1. Quota Check for Logged in user or Guest
+    // 1. Server-side Quota Check for Logged in user
     if (currentUser) {
-      if (currentUser.plan === 'premium') {
-        // Premium Unlimited
-      } else if (currentUser.plan === 'pro') {
-        const proLimit = adminSettings.proTierDailyLimit || 15;
-        if (usageStats.slipsCreatedToday >= proLimit) {
-          showToast(`⚠️ Daily Pro Limit Reached: Your PRO plan allows ${proLimit} slips/day. Upgrade to Premium for unlimited!`);
+      try {
+        const { incrementQuotaAction } = await import('./app/actions/incrementQuota');
+        const quotaRes = await incrementQuotaAction(currentUser.id);
+        if (!quotaRes.success) {
+          showToast('⚠️ ' + quotaRes.message);
           return;
         }
-      } else if (currentUser.plan === 'custom') {
-        const customLimit = currentUser.customDailyLimit || 25;
-        if (usageStats.slipsCreatedToday >= customLimit) {
-          showToast(`⚠️ Daily Custom Limit Reached: You have reached ${customLimit} slips/day.`);
-          return;
-        }
-      } else {
-        // Free user
-        const freeRealLimit = adminSettings.freeTierDailyLimit ?? 0;
-        if (freeRealLimit === 0) {
-          // Demo mode: max 4 demo prints
-          if (usageStats.slipsCreatedToday >= 4) {
-            showToast('⚠️ Daily Demo Limit Reached (Max 4 demo prints). Please redeem a coupon or upgrade to Pro/Premium to edit & download real receipts!');
-            return;
-          }
-        } else {
-          // Free real slips limit (e.g. 2 slips/day)
-          if (usageStats.slipsCreatedToday >= freeRealLimit) {
-            showToast(`⚠️ Daily Free Limit Reached: You have used your ${freeRealLimit} free slips for today. Redeem a coupon or upgrade to Pro!`);
-            return;
-          }
-        }
+      } catch (err) {
+        console.error('Server quota check failed', err);
       }
     } else {
-      // Guest demo user
+      // Guest demo user fallback
       const guestLimit = adminSettings.freeTierDailyLimit === 0 ? 4 : (adminSettings.freeTierDailyLimit || 3);
       if (usageStats.slipsCreatedToday >= guestLimit) {
         showToast(`⚠️ Daily Demo Limit Reached (${guestLimit} demo prints/day). Please sign in or redeem a coupon code to create receipts!`);

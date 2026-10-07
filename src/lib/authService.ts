@@ -130,49 +130,48 @@ export const loginUser = async (
   emailOrUsername: string,
   pass: string
 ): Promise<{ user: UserProfile | null; error: string | null }> => {
-  const users = getAllUsers();
   const search = emailOrUsername.trim().toLowerCase();
 
-  // Try Supabase cloud sign-in first if it's an email
-  if (emailOrUsername.includes('@')) {
-    try {
-      const { data, error } = await supabase.auth.signInWithPassword({
-        email: emailOrUsername.trim(),
-        password: pass,
-      });
-      if (data?.user) {
-        let existing = users.find((u) => u.email.toLowerCase() === search || u.id === data.user.id);
-        if (!existing) {
-          existing = {
-            id: data.user.id,
-            customId: generateCustomUserId(),
-            email: data.user.email || emailOrUsername,
-            username: data.user.user_metadata?.username || emailOrUsername.split('@')[0],
-            plan: 'free',
-            createdAt: new Date().toISOString(),
-            expiresAt: null,
-            slipsCreatedToday: 0,
-            totalSlipsCreated: 0,
-          };
-          saveUsers([existing, ...users]);
-        }
-        saveCurrentUser(existing);
-        return { user: existing, error: null };
-      }
-    } catch (e) {}
+  try {
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email: search,
+      password: pass,
+    });
+
+    if (error || !data?.user) {
+      return { user: null, error: error?.message || 'Invalid login credentials.' };
+    }
+
+    // Fetch their real profile from Supabase profiles table
+    const { data: profile, error: profileError } = await supabase
+      .from('profiles')
+      .select('*')
+      .eq('id', data.user.id)
+      .single();
+
+    if (profileError || !profile) {
+      return { user: null, error: 'Profile not found. Please contact support.' };
+    }
+
+    const authProfile: UserProfile = {
+      id: profile.id,
+      customId: profile.custom_id,
+      email: profile.email,
+      username: profile.username,
+      plan: profile.plan,
+      createdAt: profile.created_at,
+      expiresAt: profile.expires_at || null,
+      customDailyLimit: profile.custom_daily_limit,
+      slipsCreatedToday: 0,
+      totalSlipsCreated: 0,
+    };
+
+    saveCurrentUser(authProfile);
+    return { user: authProfile, error: null };
+
+  } catch (err: any) {
+    return { user: null, error: 'Network error. Please try again.' };
   }
-
-  // Local/synced user match
-  const found = users.find(
-    (u) => u.email.toLowerCase() === search || u.username.toLowerCase() === search
-  );
-
-  if (!found) {
-    return { user: null, error: 'Account not found. Please check your credentials or register.' };
-  }
-
-  saveCurrentUser(found);
-  return { user: found, error: null };
 };
 
 export const syncUserFromCloud = async (user: UserProfile): Promise<UserProfile | null> => {
