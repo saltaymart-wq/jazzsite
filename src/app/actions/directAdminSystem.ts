@@ -58,3 +58,13 @@ export async function adminSaveSettings(payload: any) {
   const { error } = await supabaseAdmin.from('admin_settings').upsert({ id: 'global', ...payload });
   return { error };
 }
+
+
+export async function adminFetchSettings() {
+  const { data, error } = await supabaseAdmin
+    .from('admin_settings')
+    .select('daily_slip_limit, free_tier_daily_limit, pro_tier_daily_limit, premium_tier_daily_limit, enforce_limit, enforce_watermark, watermark_brand_text, enabled_providers, broadcast_banner, allow_classic_engines')
+    .eq('id', 'global')
+    .maybeSingle();
+  return { data, error };
+}

@@ -1,5 +1,5 @@
 import { supabase } from './supabase';
-import { adminFetchUsers, adminUpdateUserPlan as directAdminUpdateUserPlan, adminCreateUser as directAdminCreateUser, adminDeleteUser as directAdminDeleteUser, adminFetchAuditLogs, adminSaveSettings } from '../app/actions/directAdminSystem';
+import { adminFetchSettings, adminFetchUsers, adminUpdateUserPlan as directAdminUpdateUserPlan, adminCreateUser as directAdminCreateUser, adminDeleteUser as directAdminDeleteUser, adminFetchAuditLogs, adminSaveSettings } from '../app/actions/directAdminSystem';
 import { AdminSettings, DEFAULT_ADMIN_SETTINGS } from '../types/admin';
 import { UserProfile, UserPlan } from '../types/auth';
 import { SlipData } from '../types/slip';
@@ -33,11 +33,7 @@ export async function fetchAdminSettings(): Promise<AdminSettings> {
   }
 
   try {
-    const { data, error } = await supabase
-        .from('admin_settings')
-        .select('daily_slip_limit, free_tier_daily_limit, pro_tier_daily_limit, premium_tier_daily_limit, enforce_limit, enforce_watermark, watermark_brand_text, enabled_providers, broadcast_banner, allow_classic_engines')
-      .eq('id', 'global')
-      .maybeSingle();
+    const { data, error } = await adminFetchSettings();
 
     if (data && !error) {
       const merged: AdminSettings = {
