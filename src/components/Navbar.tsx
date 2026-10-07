@@ -105,7 +105,7 @@ export const Navbar: React.FC<Props> = ({
                   VERIFIED
                 </span>
               </div>
-              <span className="text-[9px] font-semibold text-[#8A8183] tracking-wide uppercase">
+              <span className="hidden sm:block text-[9px] font-semibold text-[#8A8183] tracking-wide uppercase">
                 Receipt Engine
               </span>
             </div>
@@ -167,9 +167,8 @@ export const Navbar: React.FC<Props> = ({
                   type="button"
                   onClick={() => setActiveTab('studio')}
                   title="Exit Admin Panel"
-                  className="ml-1 text-gray-400 hover:text-white"
-                >
-                  ✕
+                  className="ml-1 text-gray-400 hover:text-white">
+                  <X className="w-3 h-3" />
                 </button>
               </div>
             )}
@@ -195,7 +194,7 @@ export const Navbar: React.FC<Props> = ({
                 type="button"
                 onClick={onOpenRedeemCoupon}
                 title="Redeem Promo / Coupon Code"
-                className="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-300 hover:bg-amber-100 text-amber-900 font-extrabold text-xs transition-all cursor-pointer active:scale-95"
+                className="hidden sm:inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-300 hover:bg-amber-100 text-amber-900 font-extrabold text-xs transition-all cursor-pointer active:scale-95"
               >
                 <Ticket className="w-3.5 h-3.5 text-amber-600" />
                 <span className="hidden md:inline">Coupon</span>
@@ -207,7 +206,7 @@ export const Navbar: React.FC<Props> = ({
               <div className="flex items-center gap-1.5 px-2.5 py-1 bg-gray-50 border border-gray-200 rounded-xl text-xs shadow-2xs">
                 <div className="flex flex-col text-right">
                   <div className="font-extrabold text-[#1E1B1C] flex items-center gap-1 justify-end text-[11px]">
-                    <span className="truncate max-w-[70px] sm:max-w-[100px]">{currentUser.username}</span>
+                    <span className="truncate max-w-[50px] sm:max-w-[100px]">{currentUser.username}</span>
                     {currentUser.plan === 'premium' ? (
                       <span className="text-[9px] font-black px-1.5 py-0.2 rounded-full bg-amber-100 text-amber-900 border border-amber-300">PREMIUM</span>
                     ) : currentUser.plan === 'pro' ? (
@@ -216,13 +215,13 @@ export const Navbar: React.FC<Props> = ({
                       <span className="text-[9px] font-bold px-1.5 py-0.2 rounded-full bg-gray-200 text-gray-700">FREE</span>
                     )}
                   </div>
-                  <span className="text-[9px] text-gray-400 font-mono">{currentUser.customId}</span>
+                  <span className="hidden sm:block text-[9px] text-gray-400 font-mono">{currentUser.customId}</span>
                 </div>
                 {currentUser.plan === 'free' && onOpenUpgrade && (
                   <button
                     type="button"
                     onClick={onOpenUpgrade}
-                    className="px-2 py-1 mx-1 text-[9px] font-black rounded-lg bg-gradient-to-r from-amber-400 to-orange-500 text-white shadow-sm hover:from-amber-500 hover:to-orange-600 transition-colors cursor-pointer"
+                    className="px-2 py-1 mx-0.5 text-[9px] font-black rounded-lg bg-gradient-to-r from-amber-400 to-orange-500 text-white shadow-sm hover:from-amber-500 hover:to-orange-600 transition-colors cursor-pointer"
                   >
                     UPGRADE
                   </button>
@@ -231,7 +230,7 @@ export const Navbar: React.FC<Props> = ({
                   type="button"
                   onClick={onLogout}
                   title="Sign Out"
-                  className="p-1 hover:bg-gray-200 rounded-lg text-gray-500 hover:text-black cursor-pointer transition-colors"
+                  className="hidden sm:block p-1 hover:bg-gray-200 rounded-lg text-gray-500 hover:text-black cursor-pointer transition-colors"
                 >
                   <LogOut className="w-3.5 h-3.5" />
                 </button>
@@ -257,10 +256,10 @@ export const Navbar: React.FC<Props> = ({
               onClick={onExportPng}
               disabled={isExporting}
               title="Download Receipt PNG"
-              className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold text-white bg-[#84142D] hover:bg-[#681023] rounded-xl transition-all shadow-xs cursor-pointer active:scale-95"
+              className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 text-xs font-extrabold text-white bg-[#84142D] hover:bg-[#681023] rounded-xl transition-all shadow-xs cursor-pointer active:scale-95"
             >
               <ImageIcon className="w-3.5 h-3.5" />
-              <span>PNG</span>
+              <span className="hidden sm:inline">PNG</span>
             </button>
 
             {/* Mobile Menu Dropdown Toggle */}
@@ -364,6 +363,32 @@ export const Navbar: React.FC<Props> = ({
                 <RotateCcw className="w-3.5 h-3.5" />
               </button>
             </div>
+
+            {currentUser && (
+              <button
+                onClick={() => {
+                  onLogout();
+                  setMobileMenuOpen(false);
+                }}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-50 text-red-700 font-bold sm:hidden"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+                <span>Logout</span>
+              </button>
+            )}
+            
+            {onOpenRedeemCoupon && (
+              <button
+                onClick={() => {
+                  onOpenRedeemCoupon();
+                  setMobileMenuOpen(false);
+                }}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-50 text-amber-700 font-bold sm:hidden"
+              >
+                <Ticket className="w-3.5 h-3.5" />
+                <span>Coupon</span>
+              </button>
+            )}
 
             <a
               href={WHATSAPP_CHANNEL_URL}
