@@ -51,8 +51,8 @@ export const DEFAULT_ADMIN_SETTINGS: AdminSettings = {
     thermal: true,
   },
   broadcastBanner: {
-    enabled: true,
-    text: '📢 Welcome to SaqibStudio! JazzCash & Easypaisa engines are 100% verified. Join our WhatsApp channel for updates.',
+    enabled: false,
+    text: '',
     variant: 'info',
   },
   upgradePrices: {
