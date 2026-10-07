@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { verifyAdminLogin } from '../app/actions/adminLoginAction';
 import { AdminSettings, UserUsageStats } from '../types/admin';
 import { SlipData, SlipProvider } from '../types/slip';
 import { UserProfile, UserPlan } from '../types/auth';
@@ -166,17 +167,18 @@ export const AdminPanel: React.FC<Props> = ({
     }
   }, [isAuthenticated]);
 
-  const handleLogin = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (enteredPin.trim() === settings.adminPin || enteredPin.trim() === 'saqib786') {
-      setIsAuthenticated(true);
-      sessionStorage.setItem('saqib_admin_auth', 'true');
-      document.cookie = `saqib_admin_pin=${enteredPin.trim()}; path=/; max-age=86400`;
-      setPinError(false);
-    } else {
-      setPinError(true);
-    }
-  };
+  const handleLogin = async (e: React.FormEvent) => {
+      e.preventDefault();
+      const success = await verifyAdminLogin(enteredPin.trim());
+      
+      if (success) {
+        setIsAuthenticated(true);
+        sessionStorage.setItem('saqib_admin_auth', 'true');
+        setPinError(false);
+      } else {
+        setPinError(true);
+      }
+    };
 
   const handleLogout = () => {
     setIsAuthenticated(false);

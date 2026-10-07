@@ -33,15 +33,15 @@ export async function fetchAdminSettings(): Promise<AdminSettings> {
 
   try {
     const { data, error } = await supabase
-      .from('admin_settings')
-      .select('*')
+        .from('admin_settings')
+        .select('daily_slip_limit, free_tier_daily_limit, pro_tier_daily_limit, premium_tier_daily_limit, enforce_limit, enforce_watermark, watermark_brand_text, enabled_providers, broadcast_banner, allow_classic_engines')
       .eq('id', 'global')
       .maybeSingle();
 
     if (data && !error) {
       const merged: AdminSettings = {
         ...local,
-        adminPin: data.admin_pin || local.adminPin,
+        adminPin: local.adminPin,
         dailySlipLimit: data.daily_slip_limit ?? local.dailySlipLimit,
         freeTierDailyLimit: data.free_tier_daily_limit ?? local.freeTierDailyLimit ?? 3,
         proTierDailyLimit: data.pro_tier_daily_limit ?? local.proTierDailyLimit ?? 15,
@@ -72,7 +72,7 @@ export async function fetchAdminSettings(): Promise<AdminSettings> {
     try {
       const fullPayload: any = {
         id: 'global',
-        admin_pin: settings.adminPin,
+        
         daily_slip_limit: settings.dailySlipLimit,
         free_tier_daily_limit: settings.freeTierDailyLimit,
         pro_tier_daily_limit: settings.proTierDailyLimit,
