@@ -119,16 +119,8 @@ export const registerUser = async (
 
   // Sync to Supabase profiles table if table exists
   try {
-    await supabase.from('profiles').insert([
-      {
-        id: newUser.id,
-        custom_id: newUser.customId,
-        email: newUser.email,
-        username: newUser.username,
-        plan: newUser.plan,
-        created_at: newUser.createdAt,
-      },
-    ]);
+    const { syncNewUserAction } = await import('../app/actions/syncNewUser');
+    await syncNewUserAction(newUser.id, newUser.customId, newUser.email, newUser.username);
   } catch (e) {}
 
   return { user: newUser, error: null };
@@ -181,50 +173,6 @@ export const loginUser = async (
 
   saveCurrentUser(found);
   return { user: found, error: null };
-};
-
-export const updateUserPlanInDb = async (
-  userId: string,
-  newPlan: UserPlan,
-  durationDays = 30
-): Promise<UserProfile | null> => {
-  const users = getAllUsers();
-  let updatedUser: UserProfile | null = null;
-
-  const updatedUsers = users.map((u) => {
-    if (u.id === userId || u.customId === userId) {
-      const expiresAt =
-        newPlan === 'pro'
-          ? new Date(Date.now() + durationDays * 24 * 60 * 60 * 1000).toISOString()
-          : null;
-
-      updatedUser = {
-        ...u,
-        plan: newPlan,
-        expiresAt,
-      };
-      return updatedUser;
-    }
-    return u;
-  });
-
-  saveUsers(updatedUsers);
-
-  // If current logged in user was modified, update their local session
-  const current = getCurrentUser();
-  if (current && (current.id === userId || current.customId === userId) && updatedUser) {
-    saveCurrentUser(updatedUser);
-  }
-
-  // Cloud sync to Supabase
-  try {
-    await supabase
-      .from('profiles')
-      .update({ plan: newPlan })
-      .eq('id', userId);
-  } catch (e) {}
-
-  return updatedUser;
 };
 
 export const syncUserFromCloud = async (user: UserProfile): Promise<UserProfile | null> => {
