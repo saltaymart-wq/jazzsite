@@ -30,18 +30,15 @@ export async function userRedeemCouponAction(
   }
 
   // Calculate new expiration date
-  let durationDays = 30; // default
-  if (coupon.plan_granted === 'premium') {
-    durationDays = 365; // premium is technically unlimited but let's say 1 year or handle as null
-  }
+  let durationDays = coupon.duration_days || 30;
   
   const newExpiry = new Date(Date.now() + durationDays * 24 * 60 * 60 * 1000).toISOString();
-  const expiresAtFinal = coupon.plan_granted === 'premium' ? null : newExpiry;
-  const customLimit = coupon.plan_granted === 'custom' ? (coupon.custom_daily_limit || customDailyLimitFallback) : undefined;
+  const expiresAtFinal = coupon.type === 'premium' ? null : newExpiry;
+  const customLimit = coupon.type === 'custom' ? (coupon.custom_daily_limit || customDailyLimitFallback) : undefined;
 
   // Update User Profile
   const payload: any = {
-    plan: coupon.plan_granted,
+    plan: coupon.type,
     expires_at: expiresAtFinal,
   };
   if (customLimit !== undefined) {
@@ -66,7 +63,7 @@ export async function userRedeemCouponAction(
   return {
     success: true,
     message: 'Coupon applied successfully!',
-    targetPlan: coupon.plan_granted,
+    targetPlan: coupon.type,
     expiresAt: expiresAtFinal,
     customLimit,
   };
