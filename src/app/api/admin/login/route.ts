@@ -3,7 +3,7 @@ import crypto from 'crypto';
 import { SignJWT } from 'jose';
 import { supabaseAdmin } from '../../../../lib/supabase-server';
 
-const JWT_SECRET = new TextEncoder().encode(process.env.JWT_SECRET || 'super_secret_admin_key_for_hmac_256');
+const JWT_SECRET = new TextEncoder().encode(process.env.JWT_SECRET || process.env.SUPABASE_SERVICE_KEY || 'unsecure_fallback');
 
 export async function POST(req: Request) {
   try {

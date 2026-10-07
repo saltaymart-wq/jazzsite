@@ -5,7 +5,7 @@ import { UserPlan } from '../../types/auth';
 import { cookies } from 'next/headers';
 import { jwtVerify } from 'jose';
 
-const JWT_SECRET = new TextEncoder().encode(process.env.JWT_SECRET || 'super_secret_admin_key_for_hmac_256');
+const JWT_SECRET = new TextEncoder().encode(process.env.JWT_SECRET || process.env.SUPABASE_SERVICE_KEY || 'unsecure_fallback');
 
 async function verifyAuth() {
   const cookieStore = await cookies();
