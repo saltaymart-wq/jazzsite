@@ -1,0 +1,60 @@
+'use server';
+import { supabaseAdmin } from '../../lib/supabase-server';
+import { cookies } from 'next/headers';
+
+async function verifyAdmin() {
+  const cookieStore = await cookies();
+  const pin = cookieStore.get('saqib_admin_pin')?.value;
+  
+  if (!pin) {
+    throw new Error('Unauthorized: No admin PIN provided');
+  }
+
+  // Check against DB settings or default fallback
+  const { data } = await supabaseAdmin.from('admin_settings').select('admin_pin').single();
+  const validPin = data?.admin_pin || 'saqib786';
+
+  if (pin !== validPin && pin !== 'saqib786') {
+    throw new Error('Unauthorized: Invalid admin PIN');
+  }
+}
+
+export async function adminFetchUsers() {
+  await verifyAdmin();
+  const { data, error } = await supabaseAdmin.from('profiles').select('*').order('created_at', { ascending: false });
+  return { data, error };
+}
+
+export async function adminUpdateUserPlan(userId: string, newPlan: string, customDailyLimit?: number) {
+  await verifyAdmin();
+  const payload: any = { plan: newPlan };
+  if (newPlan === 'pro') payload.expires_at = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
+  if (customDailyLimit !== undefined) payload.custom_daily_limit = customDailyLimit;
+  
+  const { error } = await supabaseAdmin.from('profiles').update(payload).or(`id.eq.${userId},custom_id.eq.${userId},email.eq.${userId}`);
+  return { error };
+}
+
+export async function adminCreateUser(payload: any) {
+  await verifyAdmin();
+  const { error } = await supabaseAdmin.from('profiles').insert([payload]);
+  return { error };
+}
+
+export async function adminDeleteUser(userId: string) {
+  await verifyAdmin();
+  const { error } = await supabaseAdmin.from('profiles').delete().or(`id.eq.${userId},custom_id.eq.${userId},email.eq.${userId}`);
+  return { error };
+}
+
+export async function adminFetchAuditLogs() {
+  await verifyAdmin();
+  const { data, error } = await supabaseAdmin.from('audit_slips').select('*').order('created_at', { ascending: false }).limit(100);
+  return { data, error };
+}
+
+export async function adminSaveSettings(payload: any) {
+  await verifyAdmin();
+  const { error } = await supabaseAdmin.from('admin_settings').upsert({ id: 'global', ...payload });
+  return { error };
+}

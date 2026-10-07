@@ -1,4 +1,5 @@
 import { supabase } from './supabase';
+import { adminFetchUsers, adminUpdateUserPlan as directAdminUpdateUserPlan, adminCreateUser as directAdminCreateUser, adminDeleteUser as directAdminDeleteUser, adminFetchAuditLogs, adminSaveSettings } from '../app/actions/directAdminSystem';
 import { AdminSettings, DEFAULT_ADMIN_SETTINGS } from '../types/admin';
 import { UserProfile, UserPlan } from '../types/auth';
 import { SlipData } from '../types/slip';
@@ -86,8 +87,7 @@ export async function fetchAdminSettings(): Promise<AdminSettings> {
         updated_at: new Date().toISOString(),
       };
   
-      const { serverUpdateAdminSettings } = await import('../app/actions/admin');
-      await serverUpdateAdminSettings(pin, fullPayload);
+      await adminSaveSettings(fullPayload);
   
       return true;
     } catch (err) {
@@ -109,10 +109,7 @@ export async function fetchAllUsers(): Promise<UserProfile[]> {
   }
 
   try {
-    const { data, error } = await supabase
-      .from('profiles')
-      .select('*')
-      .order('created_at', { ascending: false });
+    const { data, error } = await adminFetchUsers();
 
     if (data && !error && data.length > 0) {
       const mapped: UserProfile[] = data.map((row: any) => ({
@@ -177,8 +174,7 @@ export async function adminUpdateUserPlan(
 
   // 1. Update Supabase via Server Action
   try {
-    const { serverUpdateUserPlan } = await import('../app/actions/admin');
-    await serverUpdateUserPlan(pin, userId, newPlan, customDailyLimit);
+    await directAdminUpdateUserPlan(userId, newPlan, customDailyLimit);
   } catch (e) {
     console.warn('Server Action Profile Update Failed:', e);
   }
@@ -237,18 +233,17 @@ export async function adminUpdateUserPlan(
   
     // Sync Supabase via Server Action
     try {
-      const { serverCreateUser } = await import('../app/actions/admin');
-      await serverCreateUser(pin, {
-        id: newUser.id,
-        custom_id: newUser.customId,
-        email: newUser.email,
-        username: newUser.username,
-        plan: newUser.plan,
-        created_at: newUser.createdAt,
-        expires_at: newUser.expiresAt,
-        slips_created_today: 0,
-        total_slips_created: 0,
-      });
+      await directAdminCreateUser({
+          id: newUser.id,
+          custom_id: newUser.customId,
+          email: newUser.email,
+          username: newUser.username,
+          plan: newUser.plan,
+          created_at: newUser.createdAt,
+          expires_at: newUser.expiresAt,
+          slips_created_today: 0,
+          total_slips_created: 0,
+        });
     } catch (e) {
       console.warn('Server Action Create User Failed:', e);
     }
@@ -272,8 +267,7 @@ export async function adminUpdateUserPlan(
  */
 export async function adminDeleteUser(userId: string, pin: string = 'saqib786'): Promise<boolean> {
   try {
-    const { serverDeleteUser } = await import('../app/actions/admin');
-    await serverDeleteUser(pin, userId);
+    await directAdminDeleteUser(userId);
   } catch (e) {
     console.warn('Server Action Delete User Failed:', e);
   }
@@ -341,11 +335,7 @@ export async function recordAuditSlip(slip: SlipData, user: UserProfile | null):
  */
 export async function fetchAuditLogs(): Promise<AuditSlipRecord[]> {
   try {
-    const { data, error } = await supabase
-      .from('audit_slips')
-      .select('*')
-      .order('created_at', { ascending: false })
-      .limit(100);
+    const { data, error } = await adminFetchAuditLogs();
 
     if (data && !error && data.length > 0) {
       return data.map((d: any) => ({
