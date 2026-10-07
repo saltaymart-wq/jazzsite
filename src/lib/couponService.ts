@@ -70,7 +70,11 @@ export async function fetchCoupons(): Promise<Coupon[]> {
       .select('*')
       .order('created_at', { ascending: false });
 
-    if (data && !error && data.length > 0) {
+    if (error) {
+        if (typeof window !== 'undefined') alert('Supabase Fetch Error: ' + error.message);
+        console.error('Supabase Fetch Error:', error);
+      }
+      if (data && !error && data.length > 0) {
       const mapped: Coupon[] = data.map((d: any) => ({
         id: d.id,
         code: d.code,
@@ -115,22 +119,24 @@ export async function createCoupon(coupon: Omit<Coupon, 'id' | 'createdAt' | 'us
 
   // 2. Supabase Cloud Sync
   try {
-    await supabase.from('coupons').insert([
-      {
-        id: newCoupon.id,
-        code: newCoupon.code.trim().toUpperCase(),
-        type: newCoupon.type,
-        title: newCoupon.title,
-        duration_days: newCoupon.durationDays,
-        max_uses: newCoupon.maxUses,
-        used_count: 0,
-        custom_slip_limit: newCoupon.customSlipLimit || null,
-        is_active: newCoupon.isActive,
-        created_at: newCoupon.createdAt,
-        expires_at: newCoupon.expiresAt || null,
-        used_by_user_ids: [],
-      },
-    ]);
+    const { error } = await supabase.from('coupons').insert([{
+          id: newCoupon.id,
+          code: newCoupon.code.trim().toUpperCase(),
+          type: newCoupon.type,
+          title: newCoupon.title,
+          duration_days: newCoupon.durationDays,
+          max_uses: newCoupon.maxUses,
+          used_count: 0,
+          custom_slip_limit: newCoupon.customSlipLimit || null,
+          is_active: newCoupon.isActive,
+          created_at: newCoupon.createdAt,
+          expires_at: newCoupon.expiresAt || null,
+          used_by_user_ids: [],
+        }]);
+      if (error) {
+        if (typeof window !== 'undefined') alert('Supabase Insert Error: ' + error.message + ' | Details: ' + error.details);
+        console.error('Supabase Insert Error:', error);
+      }
   } catch (err) {
     console.warn('Supabase insert coupon notice:', err);
   }
