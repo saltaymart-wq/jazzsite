@@ -15,10 +15,9 @@ const nextConfig = {
             value: 'DENY',
           },
           // 2. Prevent XSS & Data Injection (Content Security Policy)
-          // Allows scripts from same origin, blocks unsafe inline, prevents framing
           {
             key: 'Content-Security-Policy',
-            value: "default-src 'self'; script-src 'self' 'unsafe-eval' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://ik.imagekit.io https://*.supabase.co; font-src 'self' data:; frame-ancestors 'none';",
+            value: "default-src 'self'; connect-src 'self' https://*.supabase.co; script-src 'self' 'unsafe-eval' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: https://ik.imagekit.io https://*.supabase.co; frame-ancestors 'none';",
           },
           // 3. Prevent MIME-Sniffing
           {
