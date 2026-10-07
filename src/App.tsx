@@ -51,6 +51,9 @@ const ADMIN_SETTINGS_KEY = 'saqib_admin_settings_v1';
 const USAGE_STATS_KEY = 'saqib_usage_stats_v1';
 
 export default function App() {
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => { setMounted(true); }, []);
+
   const [activeTab, setActiveTab] = useState<'studio' | 'templates' | 'history' | 'settings' | 'admin'>(() => {
     if (typeof window !== 'undefined') {
       const path = window.location.pathname.toLowerCase();
@@ -517,6 +520,15 @@ export default function App() {
     localStorage.removeItem(HISTORY_KEY);
     showToast('Transaction history cleared');
   };
+
+  if (!mounted) {
+    return (
+      <div className="min-h-screen bg-[#FFF8F8] flex flex-col items-center justify-center gap-4">
+        <div className="w-16 h-16 rounded-full border-4 border-[#84142D]/20 border-t-[#84142D] animate-spin"></div>
+        <span className="text-[#84142D] font-bold animate-pulse text-sm">Loading SaqibStudio...</span>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-[#FFF8F8] text-[#1E1B1C] flex flex-col font-sans antialiased pb-20 lg:pb-0 overflow-x-hidden w-full relative">
