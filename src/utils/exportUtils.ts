@@ -1,5 +1,5 @@
-import { toPng, toBlob } from 'html-to-image';
-import { jsPDF } from 'jspdf';
+
+
 import { SlipData } from '../types/slip';
 
 function getExportOptions(element: HTMLElement) {
@@ -33,7 +33,7 @@ function getExportOptions(element: HTMLElement) {
 export async function downloadSlipAsPng(element: HTMLElement, filename = 'transaction-slip.png') {
   try {
     const options = getExportOptions(element);
-    const dataUrl = await toPng(element, options);
+    const dataUrl = await (await import('html-to-image')).toPng(element, options);
 
     const link = document.createElement('a');
     link.download = filename;
@@ -49,9 +49,9 @@ export async function downloadSlipAsPng(element: HTMLElement, filename = 'transa
 export async function downloadSlipAsPdf(element: HTMLElement, filename = 'transaction-slip.pdf') {
   try {
     const options = getExportOptions(element);
-    const dataUrl = await toPng(element, options);
+    const dataUrl = await (await import('html-to-image')).toPng(element, options);
 
-    const pdf = new jsPDF({
+    const pdf = new (await import('jspdf')).jsPDF({
       orientation: 'portrait',
       unit: 'mm',
       format: 'a4',
@@ -78,7 +78,7 @@ export async function downloadSlipAsPdf(element: HTMLElement, filename = 'transa
 export async function copySlipImageToClipboard(element: HTMLElement): Promise<boolean> {
   try {
     const options = getExportOptions(element);
-    const blob = await toBlob(element, {
+    const blob = await (await import('html-to-image')).toBlob(element, {
       ...options,
       pixelRatio: 2,
     });

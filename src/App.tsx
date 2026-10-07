@@ -9,14 +9,27 @@ import { fetchAdminSettings, saveAdminSettings, recordAuditSlip } from './lib/ad
 import { Navbar } from './components/Navbar';
 import { ControlConsole } from './components/ControlConsole';
 import { SlipCanvas } from './components/SlipCanvas';
-import { TemplatesView } from './components/TemplatesView';
-import { HistoryView } from './components/HistoryView';
-import { ExportSettingsView } from './components/ExportSettingsView';
-import { AdminPanel } from './components/AdminPanel';
-import { AuthModal } from './components/AuthModal';
-import { RedeemCouponModal } from './components/RedeemCouponModal';
-import { UpgradeModal } from './components/UpgradeModal';
-import { FeatureCallouts, Footer } from './components/FeatureCallouts';
+
+import dynamic from 'next/dynamic';
+
+const TemplatesView = dynamic(() => import('./components/TemplatesView').then(mod => mod.TemplatesView), { ssr: false });
+const HistoryView = dynamic(() => import('./components/HistoryView').then(mod => mod.HistoryView), { ssr: false });
+const ExportSettingsView = dynamic(() => import('./components/ExportSettingsView').then(mod => mod.ExportSettingsView), { ssr: false });
+const AdminPanel = dynamic(() => import('./components/AdminPanel').then(mod => mod.AdminPanel), { ssr: false });
+const AuthModal = dynamic(() => import('./components/AuthModal').then(mod => mod.AuthModal), { ssr: false });
+const RedeemCouponModal = dynamic(() => import('./components/RedeemCouponModal').then(mod => mod.RedeemCouponModal), { ssr: false });
+const UpgradeModal = dynamic(() => import('./components/UpgradeModal').then(mod => mod.UpgradeModal), { ssr: false });
+const FeatureCallouts = dynamic(() => import('./components/FeatureCallouts').then(mod => mod.FeatureCallouts), { ssr: false });
+const Footer = dynamic(() => import('./components/FeatureCallouts').then(mod => mod.Footer), { ssr: false });
+
+
+
+
+
+
+
+
+
 import { VersionWarningModal } from './components/VersionWarningModal';
 import { WelcomeAnimation } from './components/WelcomeAnimation';
 import { OfflineIndicator } from './components/OfflineIndicator';
@@ -27,7 +40,7 @@ import {
   copySlipImageToClipboard, 
   shareSlipToWhatsApp 
 } from './utils/exportUtils';
-import confetti from 'canvas-confetti';
+
 import { 
   Check, 
   Info, 
@@ -416,7 +429,10 @@ export default function App() {
       link.click();
       window.URL.revokeObjectURL(url);
 
-      confetti({ particleCount: 50, spread: 60, origin: { y: 0.8 }, colors: ['#84142D', '#D4B8B1', '#00A859'] });
+      import('canvas-confetti').then((mod) => {
+        const confetti = mod.default;
+        confetti({ particleCount: 50, spread: 60, origin: { y: 0.8 }, colors: ['#84142D', '#D4B8B1', '#00A859'] });
+      });
       
       if (!currentUser) {
         showToast('Exported Demo Slip! Sign in to customize real details.');
@@ -436,7 +452,10 @@ export default function App() {
       try {
         const fileName = `${slipData.provider}-slip-${slipData.tid.replace(/[^a-zA-Z0-9]/g, '')}`;
         await downloadSlipAsPng(slipRef.current, fileName);
+        import('canvas-confetti').then((mod) => {
+        const confetti = mod.default;
         confetti({ particleCount: 50, spread: 60, origin: { y: 0.8 }, colors: ['#84142D', '#D4B8B1', '#00A859'] });
+      });
         showToast('Receipt PNG generated locally!');
         handleSaveToHistory(true, undefined);
         recordSuccessfulSlipCreation(slipData.amount);
