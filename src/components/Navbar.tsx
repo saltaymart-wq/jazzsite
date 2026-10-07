@@ -17,7 +17,7 @@ import {
   ShieldCheck,
   LogIn,
   LogOut,
-  Ticket,
+  Ticket, Crown,
   Menu,
   X
 } from 'lucide-react';
@@ -219,15 +219,7 @@ export const Navbar: React.FC<Props> = ({
                   </div>
                   <span className="hidden sm:block text-[9px] text-gray-400 font-mono">{currentUser.customId}</span>
                 </div>
-                {currentUser.plan !== 'premium' && onOpenUpgrade && (
-                  <button
-                    type="button"
-                    onClick={onOpenUpgrade}
-                    className="hidden sm:block px-2 py-1 mx-0.5 text-[9px] font-black rounded-lg bg-gradient-to-r from-amber-400 to-orange-500 text-white shadow-sm hover:from-amber-500 hover:to-orange-600 transition-colors cursor-pointer"
-                  >
-                    UPGRADE
-                  </button>
-                )}
+                
                 <button
                   type="button"
                   onClick={onLogout}
