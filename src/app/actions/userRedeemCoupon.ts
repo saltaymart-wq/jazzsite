@@ -51,7 +51,8 @@ export async function userRedeemCouponAction(
     .eq('id', userId);
 
   if (updateError) {
-    return { success: false, message: 'Failed to apply coupon to your profile.' };
+    console.error('Update profile error:', updateError);
+    return { success: false, message: 'Failed to apply coupon: ' + updateError.message };
   }
 
   // Increment coupon uses
