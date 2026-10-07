@@ -310,19 +310,8 @@ export async function recordAuditSlip(slip: SlipData, user: UserProfile | null):
 
   // 2. Supabase Cloud Sync
   try {
-    await supabase.from('audit_slips').insert([
-      {
-        id: auditItem.id,
-        tid: auditItem.tid,
-        provider: auditItem.provider,
-        amount: auditItem.amount,
-        sender_name: auditItem.senderName,
-        receiver_name: auditItem.receiverName,
-        user_email: auditItem.userEmail,
-        user_plan: auditItem.userPlan,
-        created_at: auditItem.createdAt,
-      },
-    ]);
+    const { recordAuditSlipAction } = await import('../app/actions/recordAudit');
+    await recordAuditSlipAction(auditItem);
   } catch (e) {}
 }
 

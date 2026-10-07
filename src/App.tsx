@@ -5,6 +5,7 @@ import { PRESETS } from './data/presets';
 import { AdminSettings, UserUsageStats, DEFAULT_ADMIN_SETTINGS } from './types/admin';
 import { UserProfile } from './types/auth';
 import { getCurrentUser, saveCurrentUser, syncUserFromCloud } from './lib/authService';
+import { supabase } from './lib/supabase';
 import { fetchAdminSettings, saveAdminSettings, recordAuditSlip } from './lib/adminService';
 import { Navbar } from './components/Navbar';
 import { ControlConsole } from './components/ControlConsole';
@@ -406,15 +407,19 @@ export default function App() {
     try {
       const fileName = `${slipData.provider}-slip-${slipData.tid.replace(/[^a-zA-Z0-9]/g, '')}`;
       
-      const res = await fetch('/api/generate-receipt', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ 
-          slipData, 
-          userId: currentUser?.email, 
-          userPlan: currentUser?.plan 
-        })
-      });
+      
+        const { data: { session } } = await supabase.auth.getSession();
+        const token = session?.access_token;
+        if (!token) throw new Error('Missing Auth Token - Guest mode falling back to local');
+
+        const res = await fetch('/api/generate-receipt', {
+          method: 'POST',
+          headers: { 
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({ slipData })
+        });
       const result = await res.json();
       
       if (!res.ok || !result.imageUrl) throw new Error('Backend failed to generate receipt');
