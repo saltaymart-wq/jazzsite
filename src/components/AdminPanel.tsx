@@ -1080,13 +1080,7 @@ ON CONFLICT (code) DO NOTHING;
                                 FREE
                               </span>
                             )}
-                            {u.redeemedCouponCode && (
-                              <div className="mt-1.5">
-                                <span className="inline-flex items-center text-[9px] font-extrabold text-emerald-800 bg-emerald-100 px-1.5 py-0.5 rounded border border-emerald-300 uppercase tracking-wider" title="Redeemed Coupon">
-                                  🎫 {u.redeemedCouponCode}
-                                </span>
-                              </div>
-                            )}
+                            
                           </td>
 
                         {/* Quota */}
