@@ -207,7 +207,18 @@ export const AdminPanel: React.FC<Props> = ({
       setPinChangeMsg('PINs do not match.');
       return;
     }
-    await handleSaveSettings({ adminPin: newPin });
+    
+      try {
+        const { adminChangePin } = await import('../app/actions/adminChangePin');
+        await adminChangePin(newPin);
+        
+        // Update local settings just so UI knows
+        setLocalSettings({...localSettings, adminPin: newPin});
+      } catch (err: any) {
+        setPinChangeMsg('Error changing PIN: ' + err.message);
+        return;
+      }
+
     setNewPin('');
     setConfirmPin('');
     setPinChangeMsg('Master Admin PIN updated and saved to Supabase!');
