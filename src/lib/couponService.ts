@@ -183,123 +183,40 @@ export async function redeemCoupon(
   code: string,
   user: UserProfile
 ): Promise<CouponRedemptionResult> {
-  const searchCode = code.trim().toUpperCase();
-  const coupons = await fetchCoupons();
-  const coupon = coupons.find((c) => c.code.toUpperCase() === searchCode);
-
-  if (!coupon) {
-    return {
-      success: false,
-      message: 'Invalid coupon code. Please check and try again.',
-    };
-  }
-
-  if (!coupon.isActive) {
-    return {
-      success: false,
-      message: 'This coupon code is currently disabled by Admin.',
-    };
-  }
-
-  // Check if coupon reached max allowed users
-  if (coupon.usedCount >= coupon.maxUses) {
-    return {
-      success: false,
-      message: `Coupon quota filled! This coupon had a limit of ${coupon.maxUses} users and is now expired.`,
-    };
-  }
-
-  // Check if this specific user already claimed this coupon
-  if (coupon.usedByUserIds && coupon.usedByUserIds.includes(user.id)) {
-    return {
-      success: false,
-      message: 'You have already redeemed this coupon on your account.',
-    };
-  }
-
-  // Check expiration date if specified
-  if (coupon.expiresAt && new Date(coupon.expiresAt) < new Date()) {
-    return {
-      success: false,
-      message: 'This coupon code has expired.',
-    };
-  }
-
-  // Calculate new expiration date for user
-  const newExpiry = new Date(
-    Date.now() + coupon.durationDays * 24 * 60 * 60 * 1000
-  ).toISOString();
-
-  let targetPlan: UserPlan = 'free';
-  if (coupon.type === 'pro') targetPlan = 'pro';
-  else if (coupon.type === 'premium') targetPlan = 'premium';
-  else if (coupon.type === 'custom') targetPlan = 'custom';
-
-  // 1. Update User Profile
-  const updatedUser: UserProfile = {
-    ...user,
-    plan: targetPlan,
-    expiresAt: coupon.type === 'premium' ? null : newExpiry,
-    customDailyLimit: coupon.type === 'custom' ? (coupon.customSlipLimit || 25) : undefined,
-    redeemedCouponCode: coupon.code,
-  };
-
-  saveCurrentUser(updatedUser);
-
-  // Update in all users list
-  const allUsers = getAllUsers();
-  const updatedAllUsers = allUsers.map((u) => (u.id === user.id ? updatedUser : u));
-  saveUsers(updatedAllUsers);
-
-  // Update Supabase profiles table
   try {
-    await supabase.from('profiles').update({
+    const { userRedeemCouponAction } = await import('../app/actions/userRedeemCoupon');
+    const result = await userRedeemCouponAction(user.id, code);
+
+    if (!result.success) {
+      return { success: false, message: result.message };
+    }
+
+    // Update User Profile Locally
+    const targetPlan = result.targetPlan as UserPlan || 'free';
+    const updatedUser: UserProfile = {
+      ...user,
       plan: targetPlan,
-      expires_at: updatedUser.expiresAt,
-    }).eq('id', user.id);
-  } catch (e) {}
+      expiresAt: result.expiresAt || null,
+      customDailyLimit: result.customLimit,
+      redeemedCouponCode: code.toUpperCase(),
+    };
 
-  // 2. Increment coupon used count and record user
-  const updatedUsedUsers = [...(coupon.usedByUserIds || []), user.id];
-  const updatedCoupon: Coupon = {
-    ...coupon,
-    usedCount: coupon.usedCount + 1,
-    usedByUserIds: updatedUsedUsers,
-  };
+    saveCurrentUser(updatedUser);
 
-  const updatedCoupons = coupons.map((c) => (c.id === coupon.id ? updatedCoupon : c));
-  localStorage.setItem(COUPONS_STORAGE_KEY, JSON.stringify(updatedCoupons));
+    // Update in all users list locally
+    const allUsers = getAllUsers();
+    const updatedAllUsers = allUsers.map((u) => (u.id === user.id ? updatedUser : u));
+    saveUsers(updatedAllUsers);
 
-  try {
-    await adminUpdateCoupon(coupon.id, { used_count: updatedCoupon.usedCount, used_by_user_ids: updatedUsedUsers });
-
-    // Record in coupon_redemptions table
-    await supabase.from('coupon_redemptions').insert([
-      {
-        id: 'red-' + Date.now(),
-        coupon_id: coupon.id,
-        coupon_code: coupon.code,
-        user_id: user.id,
-        user_email: user.email,
-        redeemed_at: new Date().toISOString(),
-      },
-    ]);
-  } catch (e) {}
-
-  let benefitText = '';
-  if (coupon.type === 'pro') {
-    benefitText = `Upgraded to PRO tier (15 slips/day) for ${coupon.durationDays} days!`;
-  } else if (coupon.type === 'premium') {
-    benefitText = `Upgraded to PREMIUM tier (Unlimited Slips Lifetime)!`;
-  } else {
-    benefitText = `Activated Special Custom Quota (${coupon.customSlipLimit || 25} slips/day) for ${coupon.durationDays} days!`;
+    return {
+      success: true,
+      message: `Congratulations! ${targetPlan.toUpperCase()} access unlocked successfully!`,
+      
+    };
+  } catch (err) {
+    console.error('Redeem error:', err);
+    return { success: false, message: 'Server error while redeeming coupon. Please try again.' };
   }
-
-  return {
-    success: true,
-    message: `🎉 Success! Coupon "${coupon.code}" redeemed! ${benefitText}`,
-    coupon: updatedCoupon,
-  };
 }
 
 /**
