@@ -171,6 +171,7 @@ export const AdminPanel: React.FC<Props> = ({
     if (enteredPin.trim() === settings.adminPin || enteredPin.trim() === 'saqib786') {
       setIsAuthenticated(true);
       sessionStorage.setItem('saqib_admin_auth', 'true');
+      document.cookie = `saqib_admin_pin=${enteredPin.trim()}; path=/; max-age=86400`;
       setPinError(false);
     } else {
       setPinError(true);
