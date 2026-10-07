@@ -118,7 +118,9 @@ export async function fetchAllUsers(): Promise<UserProfile[]> {
         expiresAt: row.expires_at || null,
         slipsCreatedToday: row.slips_created_today || 0,
         totalSlipsCreated: row.total_slips_created || 0,
-      }));
+          customDailyLimit: row.custom_daily_limit || undefined,
+          redeemedCouponCode: row.redeemed_coupon_code || undefined,
+        }));
 
       localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(mapped));
       return mapped;

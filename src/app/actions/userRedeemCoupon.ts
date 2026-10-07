@@ -45,6 +45,7 @@ export async function userRedeemCouponAction(
   const payload: any = {
     plan: coupon.type,
     expires_at: expiresAtFinal,
+    redeemed_coupon_code: searchCode,
   };
   if (customLimit !== undefined) {
     payload.custom_daily_limit = customLimit;
