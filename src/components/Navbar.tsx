@@ -223,7 +223,7 @@ export const Navbar: React.FC<Props> = ({
                   <button
                     type="button"
                     onClick={onOpenUpgrade}
-                    className="px-2 py-1 mx-0.5 text-[9px] font-black rounded-lg bg-gradient-to-r from-amber-400 to-orange-500 text-white shadow-sm hover:from-amber-500 hover:to-orange-600 transition-colors cursor-pointer"
+                    className="hidden sm:block px-2 py-1 mx-0.5 text-[9px] font-black rounded-lg bg-gradient-to-r from-amber-400 to-orange-500 text-white shadow-sm hover:from-amber-500 hover:to-orange-600 transition-colors cursor-pointer"
                   >
                     UPGRADE
                   </button>
@@ -389,6 +389,19 @@ export const Navbar: React.FC<Props> = ({
               >
                 <Ticket className="w-3.5 h-3.5" />
                 <span>Coupon</span>
+              </button>
+            )}
+
+            {currentUser?.plan !== 'premium' && onOpenUpgrade && (
+              <button
+                onClick={() => {
+                  onOpenUpgrade();
+                  setMobileMenuOpen(false);
+                }}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gradient-to-r from-amber-400 to-orange-500 text-white font-bold sm:hidden"
+              >
+                <Crown className="w-3.5 h-3.5" />
+                <span>Upgrade</span>
               </button>
             )}
 

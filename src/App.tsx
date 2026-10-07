@@ -109,6 +109,7 @@ export default function App() {
 
   // Admin Settings State (Stored in localStorage)
   const [adminSettings, setAdminSettings] = useState<AdminSettings>(() => {
+    if (typeof window === 'undefined') return DEFAULT_ADMIN_SETTINGS;
     const saved = localStorage.getItem(ADMIN_SETTINGS_KEY);
     if (saved) {
       try {
@@ -123,6 +124,7 @@ export default function App() {
   // User Usage Stats State (tracks daily and lifetime limits)
   const [usageStats, setUsageStats] = useState<UserUsageStats>(() => {
     const today = new Date().toISOString().split('T')[0];
+    if (typeof window === 'undefined') return { lastResetDate: today, slipsCreatedToday: 0 };
     const saved = localStorage.getItem(USAGE_STATS_KEY);
     if (saved) {
       try {
@@ -186,6 +188,7 @@ export default function App() {
   
   // Welcome Animation State: Displays on visit with creator photo & "System Powered by Saqib"
   const [showWelcome, setShowWelcome] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
     return !sessionStorage.getItem('saqib_welcome_shown');
   });
 
@@ -215,6 +218,7 @@ export default function App() {
   
   // Initial Slip State (JazzCash default)
   const [slipData, setSlipData] = useState<SlipData>(() => {
+    if (typeof window === 'undefined') return { ...PRESETS.jazzcash.defaultData, id: 'slip-' + Date.now(), createdAt: Date.now(), provider: 'jazzcash' };
     const saved = localStorage.getItem(STORAGE_KEY);
     if (saved) {
       try {
@@ -234,6 +238,7 @@ export default function App() {
   });
 
   const [history, setHistory] = useState<SlipData[]>(() => {
+    if (typeof window === 'undefined') return [];
     const savedHistory = localStorage.getItem(HISTORY_KEY);
     if (savedHistory) {
       try {
