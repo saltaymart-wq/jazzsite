@@ -76,54 +76,49 @@ export const registerUser = async (
   username: string,
   pass: string
 ): Promise<{ user: UserProfile | null; error: string | null }> => {
-  const users = getAllUsers();
-  
-  // Check if email already exists
-  if (users.some((u) => u.email.toLowerCase() === email.toLowerCase())) {
-    return { user: null, error: 'An account with this email already exists. Please log in.' };
-  }
-
-  let authId = 'usr-' + Date.now();
-
-  // Try Supabase Auth SignUp in background/cloud
   try {
     const { data, error } = await supabase.auth.signUp({
-      email,
+      email: email.trim(),
       password: pass,
       options: {
-        data: { username },
+        data: { username: username.trim() },
       },
     });
-    if (data?.user?.id) {
-      authId = data.user.id;
+
+    if (error || !data?.user) {
+      return { user: null, error: error?.message || 'Registration failed. Please try again.' };
     }
-  } catch (err) {
-    console.warn('Supabase cloud signup notice:', err);
-  }
 
-  const newUser: UserProfile = {
-    id: authId,
-    customId: generateCustomUserId(),
-    email: email.trim(),
-    username: username.trim() || email.split('@')[0],
-    plan: 'free',
-    createdAt: new Date().toISOString(),
-    expiresAt: null,
-    slipsCreatedToday: 0,
-    totalSlipsCreated: 0,
-  };
+    const authId = data.user.id;
+    const customId = generateCustomUserId();
 
-  const updatedUsers = [newUser, ...users];
-  saveUsers(updatedUsers);
-  saveCurrentUser(newUser);
-
-  // Sync to Supabase profiles table if table exists
-  try {
+    // Call server action to securely create profile
     const { syncNewUserAction } = await import('../app/actions/syncNewUser');
-    await syncNewUserAction(newUser.id, newUser.customId, newUser.email, newUser.username);
-  } catch (e) {}
+    const syncRes = await syncNewUserAction(authId, customId, email.trim(), username.trim());
 
-  return { user: newUser, error: null };
+    if (!syncRes.success) {
+      // If profile creation fails, they shouldn't be logged in
+      await supabase.auth.signOut();
+      return { user: null, error: syncRes.error || 'Failed to setup account profile in database.' };
+    }
+
+    const newUser: UserProfile = {
+      id: authId,
+      customId: customId,
+      email: email.trim(),
+      username: username.trim() || email.split('@')[0],
+      plan: 'free',
+      createdAt: new Date().toISOString(),
+      expiresAt: null,
+      slipsCreatedToday: 0,
+      totalSlipsCreated: 0,
+    };
+
+    saveCurrentUser(newUser);
+    return { user: newUser, error: null };
+  } catch (err: any) {
+    return { user: null, error: err.message || 'Network error during registration.' };
+  }
 };
 
 export const loginUser = async (
