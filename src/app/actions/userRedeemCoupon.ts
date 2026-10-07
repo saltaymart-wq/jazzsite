@@ -34,7 +34,7 @@ export async function userRedeemCouponAction(
   
   const newExpiry = new Date(Date.now() + durationDays * 24 * 60 * 60 * 1000).toISOString();
   const expiresAtFinal = coupon.type === 'premium' ? null : newExpiry;
-  const customLimit = coupon.type === 'custom' ? (coupon.custom_daily_limit || customDailyLimitFallback) : undefined;
+  const customLimit = coupon.type === 'custom' ? (coupon.custom_slip_limit || customDailyLimitFallback) : undefined;
 
   // Update User Profile
   const payload: any = {
