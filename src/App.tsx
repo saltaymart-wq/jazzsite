@@ -16,7 +16,7 @@ import dynamic from 'next/dynamic';
 const TemplatesView = dynamic(() => import('./components/TemplatesView').then(mod => mod.TemplatesView), { ssr: false });
 const HistoryView = dynamic(() => import('./components/HistoryView').then(mod => mod.HistoryView), { ssr: false });
 const ExportSettingsView = dynamic(() => import('./components/ExportSettingsView').then(mod => mod.ExportSettingsView), { ssr: false });
-const AdminPanel = dynamic(() => import('./components/AdminPanel').then(mod => mod.AdminPanel), { ssr: false });
+const AdminGate = dynamic(() => import('./components/AdminGate').then(mod => mod.AdminGate), { ssr: false });
 const AuthModal = dynamic(() => import('./components/AuthModal').then(mod => mod.AuthModal), { ssr: false });
 const RedeemCouponModal = dynamic(() => import('./components/RedeemCouponModal').then(mod => mod.RedeemCouponModal), { ssr: false });
 const UpgradeModal = dynamic(() => import('./components/UpgradeModal').then(mod => mod.UpgradeModal), { ssr: false });
@@ -852,7 +852,7 @@ export default function App() {
         {/* Master Admin Panel */}
         {activeTab === 'admin' && (
           <div className="no-print">
-            <AdminPanel
+            <AdminGate
               settings={adminSettings}
               onUpdateSettings={(newSettings) => {
                 setAdminSettings(newSettings);
