@@ -74,6 +74,11 @@ export async function fetchCoupons(): Promise<Coupon[]> {
         if (typeof window !== 'undefined') alert('Supabase Fetch Error: ' + error.message);
         console.error('Supabase Fetch Error:', error);
       }
+      
+      if (data && data.length === 0) {
+        if (typeof window !== 'undefined') alert('Supabase Data is EMPTY! The database returned 0 coupons. This means RLS policies are blocking your browser because you are logged in, or the table is empty.');
+      }
+
       if (data && !error && data.length > 0) {
       const mapped: Coupon[] = data.map((d: any) => ({
         id: d.id,
