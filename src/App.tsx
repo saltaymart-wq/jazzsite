@@ -556,7 +556,11 @@ export default function App() {
           user={currentUser}
           adminSettings={adminSettings}
           onClose={() => setShowUpgradeModal(false)}
-        />
+            onOpenCoupon={() => {
+              setShowUpgradeModal(false);
+              setShowRedeemCouponModal(true);
+            }}
+          />
       )}
 
       {/* Redeem Coupon Modal */}
@@ -696,7 +700,7 @@ export default function App() {
                   {currentUser.plan !== 'premium' && (
                     <button
                       type="button"
-                      onClick={() => setShowRedeemCouponModal(true)}
+                      onClick={() => setShowUpgradeModal(true)}
                       className="text-[11px] font-extrabold text-[#84142D] hover:underline cursor-pointer flex items-center gap-1"
                     >
                       <Crown className="w-3 h-3 text-[#84142D]" />

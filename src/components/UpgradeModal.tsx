@@ -7,9 +7,10 @@ interface UpgradeModalProps {
   user: UserProfile | null;
   adminSettings: AdminSettings;
   onClose: () => void;
+  onOpenCoupon?: () => void;
 }
 
-export const UpgradeModal: React.FC<UpgradeModalProps> = ({ user, adminSettings, onClose }) => {
+export const UpgradeModal: React.FC<UpgradeModalProps> = ({ user, adminSettings, onClose, onOpenCoupon }) => {
   const WHATSAPP_NUMBER = '92348936242';
   const userId = user?.customId || user?.id || 'guest';
   const prices = adminSettings.upgradePrices || { proMonthly: 50, proYearly: 500, premiumMonthly: 200, premiumYearly: 2000 };
@@ -127,7 +128,19 @@ export const UpgradeModal: React.FC<UpgradeModalProps> = ({ user, adminSettings,
             </div>
           </div>
         </div>
-      </div>
+      
+        {onOpenCoupon && (
+          <div className="mt-6 text-center border-t border-gray-100 pt-6">
+            <p className="text-sm text-gray-500 mb-2">Have a Promo / Coupon Code?</p>
+            <button
+              onClick={onOpenCoupon}
+              className="px-6 py-2 bg-amber-50 text-amber-700 font-bold rounded-xl border border-amber-200 hover:bg-amber-100 transition-colors"
+            >
+              Redeem Coupon Code
+            </button>
+          </div>
+        )}
+</div>
     </div>
   );
 };
