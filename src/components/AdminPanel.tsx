@@ -593,11 +593,9 @@ DROP POLICY IF EXISTS "Allow all audit_slips" ON public.audit_slips;
 DROP POLICY IF EXISTS "Allow all coupons" ON public.coupons;
 DROP POLICY IF EXISTS "Allow all coupon_redemptions" ON public.coupon_redemptions;
 
-CREATE POLICY "Allow all profiles" ON public.profiles FOR ALL USING (true) WITH CHECK (true);
-CREATE POLICY "Allow all admin_settings" ON public.admin_settings FOR ALL USING (true) WITH CHECK (true);
-CREATE POLICY "Allow all audit_slips" ON public.audit_slips FOR ALL USING (true) WITH CHECK (true);
-CREATE POLICY "Allow all coupons" ON public.coupons FOR ALL USING (true) WITH CHECK (true);
-CREATE POLICY "Allow all coupon_redemptions" ON public.coupon_redemptions FOR ALL USING (true) WITH CHECK (true);
+-- IMPORTANT SECURITY FIX: Only allow users to read their own profile. Lock everything else down.
+  -- The admin dashboard uses Server Actions (Service Key) which bypasses RLS safely.
+  CREATE POLICY "Users can read own profile" ON public.profiles FOR SELECT USING (auth.uid() = id);
 
 -- 8. Seed Default Settings & Coupons (Safe Upsert)
 INSERT INTO public.admin_settings (id, admin_pin, free_tier_daily_limit, pro_tier_daily_limit, premium_tier_daily_limit)
