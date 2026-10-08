@@ -26,14 +26,28 @@ export async function adminFetchUsers() {
   return { data, error };
 }
 
-export async function adminUpdateUserPlan(userId: string, newPlan: string, customDailyLimit?: number) {
+export async function adminUpdateUserPlan(userId: string, newPlan: string, customDailyLimit?: number, expiresAt?: string | null) {
   await verifyAdmin();
   const payload: any = { plan: newPlan };
-  if (newPlan === 'pro') payload.expires_at = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
+  
+  if (expiresAt !== undefined) {
+    payload.expires_at = expiresAt;
+  } else if (newPlan === 'pro') {
+    payload.expires_at = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
+  } else if (newPlan === 'premium') {
+    payload.expires_at = null; // Default premium to lifetime if not provided
+  }
+
   if (customDailyLimit !== undefined) payload.custom_daily_limit = customDailyLimit;
   
-  const { error } = await supabaseAdmin.from('profiles').update(payload).or(`id.eq.${userId},custom_id.eq.${userId},email.eq.${userId}`);
-  return { error };
+  // Use eq('id') instead of .or to prevent VARCHAR length constraint errors
+  const { error } = await supabaseAdmin.from('profiles').update(payload).eq('id', userId);
+  
+  if (error) {
+    console.error('adminUpdateUserPlan error:', error);
+    throw new Error(error.message);
+  }
+  return { error: null };
 }
 
 export async function adminCreateUser(payload: any) {
@@ -44,8 +58,13 @@ export async function adminCreateUser(payload: any) {
 
 export async function adminDeleteUser(userId: string) {
   await verifyAdmin();
-  const { error } = await supabaseAdmin.from('profiles').delete().or(`id.eq.${userId},custom_id.eq.${userId},email.eq.${userId}`);
-  return { error };
+  const { error } = await supabaseAdmin.from('profiles').delete().eq('id', userId);
+  
+  if (error) {
+    console.error('adminDeleteUser error:', error);
+    throw new Error(error.message);
+  }
+  return { error: null };
 }
 
 export async function adminFetchAuditLogs() {

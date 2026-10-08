@@ -172,7 +172,7 @@ export async function adminUpdateUserPlan(
 
   // 1. Update Supabase via Server Action
   try {
-    await directAdminUpdateUserPlan(userId, newPlan, customDailyLimit);
+    await directAdminUpdateUserPlan(userId, newPlan, customDailyLimit, expiresAt);
   } catch (e) {
     console.warn('Server Action Profile Update Failed:', e);
   }
