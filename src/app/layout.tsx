@@ -3,7 +3,28 @@ import "../index.css";
 
 export const metadata: Metadata = {
   title: "Crimson Ledger - Fintech Receipt Studio",
-  description: "Next-gen receipt generator",
+  description: "Next-gen receipt generator and studio for fintech slips.",
+  openGraph: {
+    title: "Crimson Ledger - Fintech Receipt Studio",
+    description: "Create, customize, and manage fintech receipts instantly.",
+    url: "https://crimson-ledger.vercel.app",
+    siteName: "Crimson Ledger",
+    images: [
+      {
+        url: "/og-image.webp",
+        width: 1200,
+        height: 630,
+        alt: "Crimson Ledger Preview",
+      },
+    ],
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Crimson Ledger - Fintech Receipt Studio",
+    description: "Create, customize, and manage fintech receipts instantly.",
+    images: ["/og-image.webp"],
+  },
 };
 
 export default function RootLayout({
