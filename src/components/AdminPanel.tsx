@@ -448,7 +448,7 @@ export const AdminPanel: React.FC<Props> = ({
     const matchesSearch = !q || (
       u.email.toLowerCase().includes(q) ||
       u.username.toLowerCase().includes(q) ||
-      u.customId.toLowerCase().includes(q)
+      (u.customId || "").toLowerCase().includes(q)
     );
     const matchesPlan = planFilter === 'all' || u.plan === planFilter;
     return matchesSearch && matchesPlan;
