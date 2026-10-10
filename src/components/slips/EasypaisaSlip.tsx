@@ -149,7 +149,7 @@ export const EasypaisaSlip: React.FC<Props> = ({ data }) => {
             <div className="flex items-center justify-between leading-[19px]">
               <span className="text-[#5A6860] font-normal">Account Number</span>
               <span className="font-medium text-[#1C2520] text-[13.5px]">
-                {data.senderAccount || '03438673242'}
+                {data.senderAccount || '03000000000'}
               </span>
             </div>
           </div>
@@ -212,3 +212,4 @@ export const EasypaisaSlip: React.FC<Props> = ({ data }) => {
     </div>
   );
 };
+

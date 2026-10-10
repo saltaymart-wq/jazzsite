@@ -18,7 +18,7 @@ export const PRESETS: Record<string, PresetConfig> = {
       recipientAccount: '03029450054',
       recipientIban: 'PK********************0054',
       senderName: 'Nazia Akram',
-      senderAccount: '03438673242',
+      senderAccount: '03000000000',
       showSender: true,
       amount: 200.0,
       fee: 0.0,
@@ -201,3 +201,4 @@ export const PRESETS: Record<string, PresetConfig> = {
     },
   },
 };
+

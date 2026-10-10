@@ -11,7 +11,7 @@ interface UpgradeModalProps {
 }
 
 export const UpgradeModal: React.FC<UpgradeModalProps> = ({ user, adminSettings, onClose, onOpenCoupon }) => {
-  const WHATSAPP_NUMBER = '923478936242';
+  const WHATSAPP_NUMBER = '923000000000';
   const userId = user?.customId || user?.id || 'guest';
   const prices = adminSettings.upgradePrices || { proMonthly: 50, proYearly: 500, premiumMonthly: 200, premiumYearly: 2000 };
 
@@ -144,3 +144,4 @@ export const UpgradeModal: React.FC<UpgradeModalProps> = ({ user, adminSettings,
     </div>
   );
 };
+
