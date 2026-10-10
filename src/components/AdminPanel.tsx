@@ -23,7 +23,7 @@ import {
   generateCustomCouponCode 
 } from '../lib/couponService';
 import { PRESETS } from '../data/presets';
-import { SAQIB_PHOTO_SRC } from '../assets/creatorAsset';
+import { creatorPhotoBase64 } from '../assets/creatorAsset';
 import { 
   ShieldCheck, 
   Lock, 
@@ -437,7 +437,7 @@ export const AdminPanel: React.FC<Props> = ({
     const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(auditLogs.length > 0 ? auditLogs : history, null, 2));
     const downloadAnchor = document.createElement('a');
     downloadAnchor.setAttribute('href', dataStr);
-    downloadAnchor.setAttribute('download', `saqibstudio-audit-logs-${Date.now()}.json`);
+    downloadAnchor.setAttribute('download', `system-audit-logs-${Date.now()}.json`);
     document.body.appendChild(downloadAnchor);
     downloadAnchor.click();
     downloadAnchor.remove();
@@ -482,7 +482,7 @@ export const AdminPanel: React.FC<Props> = ({
 
   const copySupabaseSQL = () => {
     const sql = `-- =========================================================================
--- SAQIBSTUDIO SAFE SUPABASE SQL MIGRATION (100% ERROR-FREE RUN)
+-- SYSTEM SAFE SUPABASE SQL MIGRATION (100% ERROR-FREE RUN)
 -- =========================================================================
 
 -- 1. Create Profiles Table if not exists & Add missing columns safely
@@ -518,10 +518,10 @@ CREATE TABLE IF NOT EXISTS public.admin_settings (
     premium_tier_daily_limit INT DEFAULT 999999,
     enforce_limit BOOLEAN DEFAULT false,
     enforce_watermark BOOLEAN DEFAULT false,
-    watermark_brand_text TEXT DEFAULT 'SaqibStudio Verified Slip',
+    watermark_brand_text TEXT DEFAULT 'Verified System Slip',
     allow_classic_engines BOOLEAN DEFAULT true,
     enabled_providers JSONB DEFAULT '{"jazzcash": true, "easypaisa": true, "raast": true, "sadapay": true, "nayapay": true, "bank_alfalah": true, "thermal": true}'::jsonb,
-    broadcast_banner JSONB DEFAULT '{"enabled": true, "text": "📢 Welcome to SaqibStudio! JazzCash & Easypaisa engines are 100% verified.", "variant": "info"}'::jsonb,
+    broadcast_banner JSONB DEFAULT '{"enabled": true, "text": "📢 Welcome to System! JazzCash & Easypaisa engines are 100% verified.", "variant": "info"}'::jsonb,
     updated_at TIMESTAMPTZ DEFAULT TIMEZONE('utc'::text, NOW()) NOT NULL
 );
 
@@ -532,10 +532,10 @@ ALTER TABLE public.admin_settings ADD COLUMN IF NOT EXISTS daily_slip_limit INT 
 ALTER TABLE public.admin_settings ADD COLUMN IF NOT EXISTS admin_pin TEXT DEFAULT 'saqib786';
 ALTER TABLE public.admin_settings ADD COLUMN IF NOT EXISTS enforce_limit BOOLEAN DEFAULT false;
 ALTER TABLE public.admin_settings ADD COLUMN IF NOT EXISTS enforce_watermark BOOLEAN DEFAULT false;
-ALTER TABLE public.admin_settings ADD COLUMN IF NOT EXISTS watermark_brand_text TEXT DEFAULT 'SaqibStudio Verified Slip';
+ALTER TABLE public.admin_settings ADD COLUMN IF NOT EXISTS watermark_brand_text TEXT DEFAULT 'Verified System Slip';
 ALTER TABLE public.admin_settings ADD COLUMN IF NOT EXISTS allow_classic_engines BOOLEAN DEFAULT true;
 ALTER TABLE public.admin_settings ADD COLUMN IF NOT EXISTS enabled_providers JSONB DEFAULT '{"jazzcash": true, "easypaisa": true, "raast": true, "sadapay": true, "nayapay": true, "bank_alfalah": true, "thermal": true}'::jsonb;
-ALTER TABLE public.admin_settings ADD COLUMN IF NOT EXISTS broadcast_banner JSONB DEFAULT '{"enabled": true, "text": "📢 Welcome to SaqibStudio! JazzCash & Easypaisa engines are 100% verified.", "variant": "info"}'::jsonb;
+ALTER TABLE public.admin_settings ADD COLUMN IF NOT EXISTS broadcast_banner JSONB DEFAULT '{"enabled": true, "text": "📢 Welcome to System! JazzCash & Easypaisa engines are 100% verified.", "variant": "info"}'::jsonb;
 
 -- 3. Audit Slips Table
 CREATE TABLE IF NOT EXISTS public.audit_slips (
@@ -609,7 +609,7 @@ INSERT INTO public.coupons (id, code, type, title, duration_days, max_uses, used
 VALUES 
     ('cpn-1', '7862', 'pro', 'Pro Access 30 Days (4-Digit)', 30, 15, 0, true, NOW()),
     ('cpn-2', '98241', 'premium', 'Premium Unlimited Access (5-Digit)', 365, 10, 0, true, NOW()),
-    ('cpn-3', 'SAQIB3D', 'custom', 'Special 3 Days (25 Slips/Day)', 3, 20, 0, true, NOW())
+    ('cpn-3', 'SYSTEM3D', 'custom', 'Special 3 Days (25 Slips/Day)', 3, 20, 0, true, NOW())
 ON CONFLICT (code) DO NOTHING;
 `;
     navigator.clipboard.writeText(sql);
@@ -626,11 +626,11 @@ ON CONFLICT (code) DO NOTHING;
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 relative z-10">
           <div className="flex items-center gap-3.5">
             <div className="w-12 h-12 rounded-2xl overflow-hidden ring-2 ring-[#00A859]/60 shrink-0 shadow-md">
-              <img src={SAQIB_PHOTO_SRC} alt="Saqib" className="w-full h-full object-cover" />
+              <img src={creatorPhotoBase64} alt="Admin" className="w-full h-full object-cover" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="text-lg font-black tracking-tight">Saqib Master Control Console</h1>
+                <h1 className="text-lg font-black tracking-tight">System Master Control Console</h1>
                 <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#00A859]/20 border border-[#00A859]/40 text-[#4ADE80] font-black text-[10px]">
                   <ShieldCheck className="w-3 h-3" />
                   SUPER ADMIN
@@ -1247,7 +1247,7 @@ ON CONFLICT (code) DO NOTHING;
                   type="text"
                   value={localSettings.watermarkBrandText}
                   onChange={(e) => handleSaveSettings({ watermarkBrandText: e.target.value })}
-                  placeholder="e.g. SaqibStudio Verified Slip"
+                  placeholder="e.g. Verified System Slip"
                   className="flex-1 px-3 py-2 text-xs bg-white border border-gray-300 rounded-xl focus:outline-none focus:border-[#84142D]"
                 />
               </div>
@@ -1730,7 +1730,7 @@ ON CONFLICT (code) DO NOTHING;
                     broadcastBanner: {
                       ...localSettings.broadcastBanner,
                       enabled: true,
-                      text: '📢 Welcome to SaqibStudio! JazzCash & Easypaisa engines are 100% verified. Join our official WhatsApp channel.',
+                      text: '📢 Welcome to System! JazzCash & Easypaisa engines are 100% verified. Join our official WhatsApp channel.',
                     },
                   })
                 }
@@ -2373,7 +2373,7 @@ ON CONFLICT (code) DO NOTHING;
                   type="text"
                   value={newUsername}
                   onChange={(e) => setNewUsername(e.target.value)}
-                  placeholder="e.g. SaqibTrader"
+                  placeholder="e.g. SystemTrader"
                   className="w-full px-3 py-2 text-xs bg-gray-50 border border-gray-300 rounded-xl focus:outline-none focus:border-[#84142D]"
                 />
               </div>
@@ -2457,3 +2457,4 @@ ON CONFLICT (code) DO NOTHING;
     </div>
   );
 };
+

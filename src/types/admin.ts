@@ -39,7 +39,7 @@ export const DEFAULT_ADMIN_SETTINGS: AdminSettings = {
   premiumTierDailyLimit: 999999, // Unlimited
   enforceLimit: false,
   enforceWatermark: false,
-  watermarkBrandText: 'SaqibStudio Verified Slip',
+  watermarkBrandText: 'CrimsonLedger Verified Slip',
   allowClassicEngines: true,
   enabledProviders: {
     jazzcash: true,
@@ -62,3 +62,4 @@ export const DEFAULT_ADMIN_SETTINGS: AdminSettings = {
     premiumYearly: 2000,
   },
 };
+

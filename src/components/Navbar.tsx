@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { SlipProvider } from '../types/slip';
 import { UserProfile } from '../types/auth';
-import { SAQIB_PHOTO_SRC } from '../assets/creatorAsset';
+import { creatorPhotoBase64 } from '../assets/creatorAsset';
 import { PWAInstallButton } from './PWAInstallButton';
 import { 
   FileDown, 
@@ -84,12 +84,12 @@ export const Navbar: React.FC<Props> = ({
             <button
               type="button"
               onClick={onReplayWelcome}
-              title="SaqibStudio • Click to replay welcome intro"
+              title="CrimsonLedger • Click to replay welcome intro"
               className="relative w-9 h-9 sm:w-10 sm:h-10 rounded-full ring-2 ring-[#84142D] ring-offset-2 ring-offset-white overflow-hidden shrink-0 shadow-sm cursor-pointer active:scale-95 transition-transform"
             >
               <img
-                src={SAQIB_PHOTO_SRC}
-                alt="Saqib Logo"
+                src={creatorPhotoBase64}
+                alt="System Logo"
                 className="w-full h-full object-cover"
               />
               <span className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-[#00A859] rounded-full ring-1 ring-white" />
@@ -98,7 +98,7 @@ export const Navbar: React.FC<Props> = ({
             <div className="flex flex-col">
               <div className="flex items-center gap-1.5">
                 <span className="font-extrabold text-[15px] sm:text-[17px] text-[#1E1B1C] tracking-tight">
-                  Saqib<span className="text-[#84142D]">Studio</span>
+                  Crimson<span className="text-[#84142D]">Studio</span>
                 </span>
                 <span className="hidden lg:inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-emerald-50 text-[#00A859] text-[9px] font-black tracking-wider border border-emerald-200">
                   <CheckCircle2 className="w-2.5 h-2.5" />
@@ -470,3 +470,6 @@ export const Navbar: React.FC<Props> = ({
     </header>
   );
 };
+
+
+

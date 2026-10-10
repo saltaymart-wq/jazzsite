@@ -1,7 +1,7 @@
 import React from 'react';
 import { X, ExternalLink, Sparkles, CheckCircle2 } from 'lucide-react';
 import { FaWhatsapp } from 'react-icons/fa6';
-import { SAQIB_PHOTO_SRC } from '../assets/creatorAsset';
+import { creatorPhotoBase64 } from '../assets/creatorAsset';
 
 interface Props {
   isOpen: boolean;
@@ -35,8 +35,8 @@ export const WhatsAppChannelModal: React.FC<Props> = ({ isOpen, onClose }) => {
         <div className="relative mx-auto w-20 h-20 mb-3.5">
           <div className="w-20 h-20 rounded-full ring-4 ring-[#25D366]/30 overflow-hidden mx-auto shadow-md">
             <img
-              src={SAQIB_PHOTO_SRC}
-              alt="Saqib"
+              src={creatorPhotoBase64}
+              alt="Admin"
               className="w-full h-full object-cover"
             />
           </div>
@@ -53,7 +53,7 @@ export const WhatsAppChannelModal: React.FC<Props> = ({ isOpen, onClose }) => {
 
         {/* Title & Description */}
         <h3 className="text-xl font-black text-[#1E1B1C] tracking-tight">
-          Join Saqib on WhatsApp
+          Join Admin on WhatsApp
         </h3>
         <p className="text-xs text-[#5E5557] mt-2 leading-relaxed">
           Stay updated with latest slip templates, v2.0 releases, fintech updates, and direct support by following our official channel!
@@ -85,3 +85,4 @@ export const WhatsAppChannelModal: React.FC<Props> = ({ isOpen, onClose }) => {
     </div>
   );
 };
+

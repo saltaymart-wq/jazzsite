@@ -44,7 +44,7 @@ const getInitialCoupons = (): Coupon[] => {
     },
     {
       id: 'cpn-cust-1',
-      code: 'SAQIB3D', // Custom Quota Coupon
+      code: 'CRIMSON3D', // Custom Quota Coupon
       type: 'custom',
       title: 'Special 3 Days (25 Slips/Day)',
       durationDays: 3,
@@ -237,7 +237,8 @@ export function generate5DigitPremiumCode(): string {
  * Random Custom code generator
  */
 export function generateCustomCouponCode(): string {
-  const letters = 'SAQIBVIP';
+  const letters = 'CRIMSONVIP';
   const num = Math.floor(100 + Math.random() * 900);
   return `${letters.slice(0, 5)}${num}`;
 }
+

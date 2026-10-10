@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { registerUser, loginUser } from '../lib/authService';
 import { UserProfile } from '../types/auth';
-import { SAQIB_PHOTO_SRC } from '../assets/creatorAsset';
+import { creatorPhotoBase64 } from '../assets/creatorAsset';
 import { 
   X, 
   Lock, 
@@ -111,11 +111,11 @@ export const AuthModal: React.FC<Props> = ({
         {/* Header Branding */}
         <div className="flex items-center gap-3 mb-5">
           <div className="relative w-12 h-12 rounded-full ring-2 ring-[#84142D] overflow-hidden shrink-0 shadow-sm">
-            <img src={SAQIB_PHOTO_SRC} alt="Saqib" className="w-full h-full object-cover" />
+            <img src={creatorPhotoBase64} alt="Admin" className="w-full h-full object-cover" />
           </div>
           <div>
             <div className="flex items-center gap-1.5">
-              <span className="text-base font-extrabold text-[#1E1B1C]">Saqib<span className="text-[#84142D]">Studio</span></span>
+              <span className="text-base font-extrabold text-[#1E1B1C]">Crimson<span className="text-[#84142D]">Studio</span></span>
               
             </div>
             <p className="text-xs text-gray-500">
@@ -184,7 +184,7 @@ export const AuthModal: React.FC<Props> = ({
                   type="text"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
-                  placeholder="e.g. SaqibDev"
+                  placeholder="e.g. AdminDev"
                   className="w-full pl-9 pr-3 py-2.5 text-xs bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:border-[#84142D] focus:bg-white"
                   required
                 />
@@ -289,3 +289,4 @@ export const AuthModal: React.FC<Props> = ({
     </div>
   );
 };
+

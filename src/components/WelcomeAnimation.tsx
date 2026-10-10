@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { SAQIB_PHOTO_SRC } from '../assets/creatorAsset';
+import { creatorPhotoBase64 } from '../assets/creatorAsset';
 import { Sparkles, ArrowRight, ShieldCheck, CheckCircle2, Zap } from 'lucide-react';
 
 interface Props {
@@ -53,10 +53,10 @@ export const WelcomeAnimation: React.FC<Props> = ({ onComplete }) => {
 
       {/* Main Glassmorphic Card */}
       <div className="relative z-10 w-full max-w-md bg-[#131915]/90 border border-white/10 rounded-3xl p-6 sm:p-8 backdrop-blur-xl shadow-[0_24px_80px_rgba(0,0,0,0.8)] text-center flex flex-col items-center">
-        {/* Top Highlight Tag: System Powered by Saqib */}
+        {/* Top Highlight Tag: System Initializing */}
         <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gradient-to-r from-emerald-950/80 via-[#1C2C22] to-emerald-950/80 border border-emerald-500/40 text-emerald-400 text-xs font-black tracking-widest uppercase shadow-[0_0_20px_rgba(0,168,89,0.3)] mb-6 animate-bounce">
           <Sparkles className="w-3.5 h-3.5 text-emerald-300 animate-spin" style={{ animationDuration: '4s' }} />
-          <span>System Powered by Saqib</span>
+          <span>System Initializing</span>
         </div>
 
         {/* Creator Photo Frame with Glowing Ring */}
@@ -64,8 +64,8 @@ export const WelcomeAnimation: React.FC<Props> = ({ onComplete }) => {
           <div className="absolute -inset-1.5 bg-gradient-to-tr from-[#00A859] via-[#E07A26] to-[#84142D] rounded-full blur-md opacity-80 animate-pulse" />
           <div className="relative w-28 h-28 sm:w-32 sm:h-32 rounded-full p-1 bg-[#131915] ring-2 ring-white/20 overflow-hidden shadow-2xl">
             <img
-              src={SAQIB_PHOTO_SRC}
-              alt="Saqib - System Creator"
+              src={creatorPhotoBase64}
+              alt="System Admin"
               className="w-full h-full object-cover rounded-full transform group-hover:scale-105 transition-transform duration-300"
               loading="eager"
             />
@@ -80,7 +80,7 @@ export const WelcomeAnimation: React.FC<Props> = ({ onComplete }) => {
         {/* Creator Name & Title */}
         <div className="mb-4">
           <h2 className="text-xl sm:text-2xl font-black text-white tracking-tight flex items-center justify-center gap-1.5">
-            <span>Saqib</span>
+            <span>Admin</span>
             <span className="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold border border-emerald-500/30">
               Lead Architect
             </span>
@@ -133,3 +133,4 @@ export const WelcomeAnimation: React.FC<Props> = ({ onComplete }) => {
     </div>
   );
 };
+

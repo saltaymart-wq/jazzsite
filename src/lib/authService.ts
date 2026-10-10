@@ -18,7 +18,7 @@ const getInitialUsers = (): UserProfile[] => {
     {
       id: 'demo-user-1',
       customId: 'USR-8291',
-      email: 'demo@saqibstudio.com',
+      email: 'demo@crimsonledger.com',
       username: 'DemoTester',
       plan: 'free',
       createdAt: new Date().toISOString(),
@@ -200,3 +200,4 @@ export const syncUserFromCloud = async (user: UserProfile): Promise<UserProfile 
   }
   return null;
 };
+

@@ -203,7 +203,7 @@ export default function App() {
     localStorage.setItem(USAGE_STATS_KEY, JSON.stringify(usageStats));
   }, [usageStats]);
   
-  // Welcome Animation State: Displays on visit with creator photo & "System Powered by Saqib"
+  // Welcome Animation State: Displays on visit with creator photo & "System Loading"
   const [showWelcome, setShowWelcome] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
     return !sessionStorage.getItem('saqib_welcome_shown');
@@ -528,7 +528,7 @@ export default function App() {
     return (
       <div className="min-h-screen bg-[#FFF8F8] flex flex-col items-center justify-center gap-4">
         <div className="w-16 h-16 rounded-full border-4 border-[#84142D]/20 border-t-[#84142D] animate-spin"></div>
-        <span className="text-[#84142D] font-bold animate-pulse text-sm">Loading SaqibStudio...</span>
+        <span className="text-[#84142D] font-bold animate-pulse text-sm">Loading System...</span>
       </div>
     );
   }
@@ -923,3 +923,4 @@ export default function App() {
     </div>
   );
 }
+

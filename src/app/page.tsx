@@ -38,7 +38,7 @@ const App = dynamic(() => import('../App'), {
         fontSize: '14px',
         animation: 'custom-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite'
       }}>
-        Loading SaqibStudio...
+        Loading System...
       </span>
     </div>
   )
@@ -47,3 +47,4 @@ const App = dynamic(() => import('../App'), {
 export default function Home() {
   return <App />;
 }
+

@@ -60,9 +60,10 @@ export const Footer: React.FC = () => {
           <span>•</span>
           <span className="hover:text-[#1E1B1C] cursor-pointer">Print Setup</span>
           <span>•</span>
-          <span>© 2026 SaqibStudio • Powered by Saqib</span>
+          <span>© 2026 CrimsonLedger • Powered by System</span>
         </div>
       </div>
     </footer>
   );
 };
+
