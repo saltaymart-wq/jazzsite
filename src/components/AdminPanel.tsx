@@ -1730,13 +1730,13 @@ ON CONFLICT (code) DO NOTHING;
                     broadcastBanner: {
                       ...localSettings.broadcastBanner,
                       enabled: true,
-                      text: '📢 Welcome to System! JazzCash & Easypaisa engines are 100% verified. Join our official WhatsApp channel.',
+                      text: '?? Welcome to System! JazzCash & Easypaisa engines are 100% verified.',
                     },
                   })
                 }
                 className="px-2.5 py-1 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 text-[11px] font-semibold cursor-pointer"
               >
-                Welcome &amp; WhatsApp
+                Welcome Announcement
               </button>
               <button
                 type="button"

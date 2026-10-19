@@ -21,8 +21,6 @@ import {
   Menu,
   X
 } from 'lucide-react';
-import { FaWhatsapp } from 'react-icons/fa6';
-import { WHATSAPP_CHANNEL_URL } from './WhatsAppChannelModal';
 
 interface Props {
   activeTab: 'studio' | 'templates' | 'history' | 'settings' | 'admin';
@@ -176,17 +174,6 @@ export const Navbar: React.FC<Props> = ({
 
           {/* RIGHT: Action Controls & User Account */}
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            {/* WhatsApp Channel Badge */}
-            <a
-              href={WHATSAPP_CHANNEL_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              title="Follow Official WhatsApp Channel"
-              className="hidden sm:inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-[#E7F8EE] border border-[#25D366]/30 hover:bg-[#25D366] text-[#075E54] hover:text-white font-extrabold text-xs transition-all cursor-pointer active:scale-95 group"
-            >
-              <FaWhatsapp className="w-3.5 h-3.5 text-[#25D366] group-hover:text-white transition-colors" />
-              <span className="hidden md:inline">Channel</span>
-            </a>
 
             {/* Redeem Coupon Button */}
             {onOpenRedeemCoupon && (
@@ -404,16 +391,6 @@ export const Navbar: React.FC<Props> = ({
                 <span>Upgrade</span>
               </button>
             )}
-
-            <a
-              href={WHATSAPP_CHANNEL_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#E7F8EE] text-[#075E54] font-bold"
-            >
-              <FaWhatsapp className="w-3.5 h-3.5 text-[#25D366]" />
-              <span>WhatsApp</span>
-            </a>
           </div>
         </div>
       )}

@@ -34,7 +34,6 @@ const Footer = dynamic(() => import('./components/FeatureCallouts').then(mod => 
 import { VersionWarningModal } from './components/VersionWarningModal';
 import { WelcomeAnimation } from './components/WelcomeAnimation';
 import { OfflineIndicator } from './components/OfflineIndicator';
-import { WhatsAppChannelModal } from './components/WhatsAppChannelModal';
 import { 
   downloadSlipAsPng, 
   downloadSlipAsPdf, 
@@ -209,29 +208,10 @@ export default function App() {
     return !sessionStorage.getItem('saqib_welcome_shown');
   });
 
-  const [showWhatsAppChannelModal, setShowWhatsAppChannelModal] = useState<boolean>(false);
-
   const handleWelcomeComplete = () => {
     setShowWelcome(false);
     sessionStorage.setItem('saqib_welcome_shown', 'true');
-    // Prompt follow WhatsApp channel modal right after welcome finishes
-    setTimeout(() => {
-      if (!sessionStorage.getItem('whatsapp_channel_prompted')) {
-        setShowWhatsAppChannelModal(true);
-        sessionStorage.setItem('whatsapp_channel_prompted', 'true');
-      }
-    }, 600);
   };
-
-  useEffect(() => {
-    if (!showWelcome && !sessionStorage.getItem('whatsapp_channel_prompted')) {
-      const timer = setTimeout(() => {
-        setShowWhatsAppChannelModal(true);
-        sessionStorage.setItem('whatsapp_channel_prompted', 'true');
-      }, 1000);
-      return () => clearTimeout(timer);
-    }
-  }, [showWelcome]);
   
   // Initial Slip State (JazzCash default)
   const [slipData, setSlipData] = useState<SlipData>(() => {
@@ -599,12 +579,6 @@ export default function App() {
           handleSelectProvider(provider);
           setActiveTab('studio');
         }}
-      />
-
-      {/* Official WhatsApp Channel Follow Popup */}
-      <WhatsAppChannelModal
-        isOpen={showWhatsAppChannelModal}
-        onClose={() => setShowWhatsAppChannelModal(false)}
       />
 
       {/* Top Application Navbar */}
