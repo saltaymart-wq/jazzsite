@@ -1,20 +1,40 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# Crimson Ledger — Fintech Receipt Studio
 
-# Run and deploy your AI Studio app
+A next-generation Pakistani fintech receipt and transaction slip studio built with Next.js, Tailwind CSS, TypeScript, and Supabase.
 
-This contains everything you need to run your app locally.
+## Features
 
-View your app in AI Studio: https://ai.studio/apps/fb52ffb9-c283-481e-85a8-6333b3521af6
+- **Multi-Provider Support**: Realistic, high-fidelity receipt templates for JazzCash, Easypaisa, Raast, and Bank transfers.
+- **Micro-Notch Geometry**: High-precision thermal receipt styling with realistic tear edges and barcode rendering.
+- **Export Formats**: Instant 1-click export to PNG and PDF, clipboard copy, and print mode.
+- **Admin Management Console**: Secure PIN-protected dashboard for managing user tiers, subscription expiry, coupons, and system announcements.
+- **PWA Ready**: Offline-capable Progressive Web App with standalone install support on Android, iOS, and Desktop.
 
-## Run Locally
+## Getting Started
 
-**Prerequisites:**  Node.js
+### 1. Prerequisites
+- Node.js (v18 or higher recommended)
+- npm or pnpm
 
+### 2. Installation
+```bash
+npm install
+```
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+### 3. Environment Variables
+Copy `.env.example` to `.env.local` and set your Supabase credentials:
+```bash
+cp .env.example .env.local
+```
+
+### 4. Run Development Server
+```bash
+npm run dev
+```
+Open [http://localhost:3000](http://localhost:3000) in your browser.
+
+### 5. Build for Production
+```bash
+npm run build
+npm run start
+```
