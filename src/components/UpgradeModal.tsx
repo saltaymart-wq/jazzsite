@@ -11,14 +11,16 @@ interface UpgradeModalProps {
 }
 
 export const UpgradeModal: React.FC<UpgradeModalProps> = ({ user, adminSettings, onClose, onOpenCoupon }) => {
-  const WHATSAPP_NUMBER = '923000000000';
   const userId = user?.customId || user?.id || 'guest';
   const prices = adminSettings.upgradePrices || { proMonthly: 50, proYearly: 500, premiumMonthly: 200, premiumYearly: 2000 };
 
   const handleBuy = (plan: string, duration: string, price: number) => {
-    const message = `Hello, I want to upgrade to ${plan} (${duration}) for Rs. ${price}.\nMy User ID: ${userId}`;
-    const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
-    window.open(url, '_blank');
+    if (onOpenCoupon) {
+      onClose();
+      onOpenCoupon();
+    } else {
+      alert(`To upgrade to ${plan} (${duration}) for Rs. ${price}, please redeem with a promo code or contact the administrator.`);
+    }
   };
 
   return (
@@ -104,7 +106,7 @@ export const UpgradeModal: React.FC<UpgradeModalProps> = ({ user, adminSettings,
             </div>
 
             <ul className="space-y-3 mb-8 flex-1">
-              {['Unlimited Receipts', 'All Engines + Early Access', 'Remove Watermark', 'Priority 24/7 WhatsApp Support', 'Custom ID & Badges'].map((feature, i) => (
+              {['Unlimited Receipts', 'All Engines + Early Access', 'Remove Watermark', 'Priority 24/7 Support', 'Custom ID & Badges'].map((feature, i) => (
                 <li key={i} className="flex items-start gap-2 text-sm font-medium text-amber-900">
                   <CheckCircle2 className="w-5 h-5 text-amber-500 shrink-0" />
                   <span>{feature}</span>
