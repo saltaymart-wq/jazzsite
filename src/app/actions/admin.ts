@@ -4,16 +4,18 @@ import { UserPlan } from '../../types/auth';
 
 import { cookies } from 'next/headers';
 import { jwtVerify } from 'jose';
-
-const JWT_SECRET = new TextEncoder().encode(process.env.JWT_SECRET || process.env.SUPABASE_SERVICE_KEY || 'unsecure_fallback');
+import { getJwtSecretBytes } from '../../lib/adminAuth';
 
 async function verifyAuth() {
+  const jwtSecret = getJwtSecretBytes();
+  if (!jwtSecret) throw new Error('Admin JWT not configured');
+
   const cookieStore = await cookies();
   const token = cookieStore.get('admin_session')?.value;
   if (!token) throw new Error('Unauthorized');
   
   try {
-    await jwtVerify(token, JWT_SECRET);
+    await jwtVerify(token, jwtSecret);
   } catch (err) {
     throw new Error('Unauthorized');
   }

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { registerUser, loginUser } from '../lib/authService';
 import { UserProfile } from '../types/auth';
 import { creatorPhotoBase64 } from '../assets/creatorAsset';
@@ -36,6 +36,15 @@ export const AuthModal: React.FC<Props> = ({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
+  useEffect(() => {
+    if (isOpen) {
+      setMode(initialMode);
+      setErrorMsg(null);
+      setPassword('');
+      setConfirmPassword('');
+    }
+  }, [isOpen, initialMode]);
+
   if (!isOpen) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -63,6 +72,10 @@ export const AuthModal: React.FC<Props> = ({
           setErrorMsg(error || 'Failed to create account.');
         } else {
           onAuthSuccess(user);
+          setEmail('');
+          setUsername('');
+          setPassword('');
+          setConfirmPassword('');
           onClose();
         }
       } finally {
@@ -82,6 +95,10 @@ export const AuthModal: React.FC<Props> = ({
           setErrorMsg(error || 'Invalid credentials.');
         } else {
           onAuthSuccess(user);
+          setEmail('');
+          setUsername('');
+          setPassword('');
+          setConfirmPassword('');
           onClose();
         }
       } finally {

@@ -4,7 +4,7 @@ import { SlipData, SlipProvider } from './types/slip';
 import { PRESETS } from './data/presets';
 import { AdminSettings, UserUsageStats, DEFAULT_ADMIN_SETTINGS } from './types/admin';
 import { UserProfile } from './types/auth';
-import { getCurrentUser, saveCurrentUser, syncUserFromCloud } from './lib/authService';
+import { getCurrentUser, logoutUser, saveCurrentUser, syncUserFromCloud } from './lib/authService';
 import { supabase } from './lib/supabase';
 import { fetchAdminSettings, saveAdminSettings, recordAuditSlip } from './lib/adminService';
 import { Navbar } from './components/Navbar';
@@ -278,7 +278,7 @@ export default function App() {
 
   const handleLogout = () => {
     setCurrentUser(null);
-    saveCurrentUser(null);
+    void logoutUser();
     showToast('Signed out. You are now browsing in Guest Demo mode.');
   };
 

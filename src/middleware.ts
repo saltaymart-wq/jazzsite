@@ -2,7 +2,10 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { jwtVerify } from 'jose';
 
-const JWT_SECRET = new TextEncoder().encode(process.env.JWT_SECRET || 'super_secret_admin_key_for_hmac_256');
+function getMiddlewareJwtSecret(): Uint8Array | null {
+  const secret = process.env.JWT_SECRET;
+  return secret ? new TextEncoder().encode(secret) : null;
+}
 
 // Simple In-Memory Rate Limiter Map (Resets on server restart/isolate cycle)
 const rateLimitMap = new Map();
@@ -55,6 +58,11 @@ export async function middleware(request: NextRequest) {
   const isAdminAction = pathname.startsWith('/api/admin/') && !pathname.endsWith('/login');
 
   if (isAdminAction) {
+    const jwtSecret = getMiddlewareJwtSecret();
+    if (!jwtSecret) {
+      return NextResponse.json({ error: 'Admin JWT not configured' }, { status: 500 });
+    }
+
     const token = request.cookies.get('admin_session')?.value;
     
     if (!token) {
@@ -62,7 +70,7 @@ export async function middleware(request: NextRequest) {
     }
 
     try {
-      await jwtVerify(token, JWT_SECRET);
+      await jwtVerify(token, jwtSecret);
       return NextResponse.next();
     } catch (error) {
       return NextResponse.json({ error: 'Unauthorized: Invalid Token' }, { status: 401 });

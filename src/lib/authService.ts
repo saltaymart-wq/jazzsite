@@ -1,4 +1,5 @@
 import { supabase } from './supabase';
+import { mapProfileRowToUserProfile } from './profileMapper';
 import { UserProfile, UserPlan, PLAN_CONFIGS } from '../types/auth';
 
 const USERS_STORAGE_KEY = 'saqib_all_users_v1';
@@ -121,13 +122,41 @@ export const registerUser = async (
   }
 };
 
+export const logoutUser = async () => {
+  saveCurrentUser(null);
+  try {
+    await supabase.auth.signOut();
+  } catch {
+    // Ignore client signOut errors when clearing local state
+  }
+};
+
 export const loginUser = async (
   emailOrUsername: string,
   pass: string
 ): Promise<{ user: UserProfile | null; error: string | null }> => {
-  const search = emailOrUsername.trim().toLowerCase();
+  const trimmed = emailOrUsername.trim();
+  if (!trimmed || !pass) {
+    return { user: null, error: 'Please enter your email/username and password.' };
+  }
 
   try {
+    if (!trimmed.includes('@')) {
+      const { loginWithUsernameAction } = await import('../app/actions/authActions');
+      const res = await loginWithUsernameAction(trimmed, pass);
+      if (!res.success || !res.profile) {
+        return { user: null, error: res.error || 'Invalid login credentials.' };
+      }
+
+      if (res.session) {
+        await supabase.auth.setSession(res.session);
+      }
+
+      saveCurrentUser(res.profile);
+      return { user: res.profile, error: null };
+    }
+
+    const search = trimmed.toLowerCase();
     const { data, error } = await supabase.auth.signInWithPassword({
       email: search,
       password: pass,
@@ -142,29 +171,33 @@ export const loginUser = async (
       .from('profiles')
       .select('*')
       .eq('id', data.user.id)
-      .single();
+      .maybeSingle();
 
-    if (profileError || !profile) {
-      return { user: null, error: 'Profile not found. Please contact support.' };
+    if (profile && !profileError) {
+      const authProfile = mapProfileRowToUserProfile(profile, {
+        id: data.user.id,
+        email: data.user.email || search,
+        username: data.user.user_metadata?.username,
+      });
+      saveCurrentUser(authProfile);
+      return { user: authProfile, error: null };
     }
 
-    const authProfile: UserProfile = {
-      id: profile.id,
-      customId: profile.custom_id,
-      email: profile.email,
-      username: profile.username,
-      plan: profile.plan,
-      createdAt: profile.created_at,
-      expiresAt: profile.expires_at || null,
-      customDailyLimit: profile.custom_daily_limit,
-      slipsCreatedToday: 0,
-      totalSlipsCreated: 0,
-    };
+    // Auto-recover missing/blocked profile via authenticated server check
+    if (data.session?.access_token) {
+      const { ensureUserProfileAction } = await import('../app/actions/authActions');
+      const recovered = await ensureUserProfileAction(
+        data.session.access_token,
+        data.user.user_metadata?.username
+      );
+      if (recovered.success && recovered.profile) {
+        saveCurrentUser(recovered.profile);
+        return { user: recovered.profile, error: null };
+      }
+    }
 
-    saveCurrentUser(authProfile);
-    return { user: authProfile, error: null };
-
-  } catch (err: any) {
+    return { user: null, error: 'Profile not found. Please contact support.' };
+  } catch {
     return { user: null, error: 'Network error. Please try again.' };
   }
 };
@@ -173,28 +206,47 @@ export const syncUserFromCloud = async (user: UserProfile): Promise<UserProfile 
   try {
     const { data, error } = await supabase
       .from('profiles')
-      .select('plan')
+      .select('plan, expires_at, custom_daily_limit, redeemed_coupon_code')
       .eq('id', user.id)
-      .single();
-      
-    if (data && !error && data.plan !== user.plan) {
-      const users = getAllUsers();
-      let updatedUser: UserProfile | null = null;
+      .maybeSingle();
 
-      const updatedUsers = users.map((u) => {
-        if (u.id === user.id) {
-          updatedUser = { ...u, plan: data.plan as UserPlan };
-          return updatedUser;
-        }
-        return u;
-      });
-
-      if (updatedUser) {
-        saveUsers(updatedUsers);
-        saveCurrentUser(updatedUser);
-        return updatedUser;
-      }
+    if (!data || error) {
+      return null;
     }
+
+    const nextPlan = (data.plan as UserPlan) || user.plan;
+    const nextExpiresAt = data.expires_at ?? null;
+    const nextCustomLimit = data.custom_daily_limit ?? undefined;
+    const nextCoupon = data.redeemed_coupon_code ?? undefined;
+
+    const changed =
+      nextPlan !== user.plan ||
+      nextExpiresAt !== (user.expiresAt ?? null) ||
+      nextCustomLimit !== user.customDailyLimit ||
+      nextCoupon !== user.redeemedCouponCode;
+
+    if (!changed) {
+      return null;
+    }
+
+    const updatedUser: UserProfile = {
+      ...user,
+      plan: nextPlan,
+      expiresAt: nextExpiresAt,
+      customDailyLimit: nextCustomLimit,
+      redeemedCouponCode: nextCoupon,
+    };
+
+    saveCurrentUser(updatedUser);
+
+    const savedUsersRaw = localStorage.getItem(USERS_STORAGE_KEY);
+    if (savedUsersRaw) {
+      const users = getAllUsers();
+      const updatedUsers = users.map((u) => (u.id === user.id ? updatedUser : u));
+      saveUsers(updatedUsers);
+    }
+
+    return updatedUser;
   } catch (e) {
     console.error('Failed to sync user from cloud:', e);
   }

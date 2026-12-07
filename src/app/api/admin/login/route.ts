@@ -2,11 +2,14 @@ import { NextResponse } from 'next/server';
 import crypto from 'crypto';
 import { SignJWT } from 'jose';
 import { supabaseAdmin } from '../../../../lib/supabase-server';
-
-const JWT_SECRET = new TextEncoder().encode(process.env.JWT_SECRET || process.env.SUPABASE_SERVICE_KEY || 'unsecure_fallback');
+import { getJwtSecretBytes } from '../../../../lib/adminAuth';
 
 export async function POST(req: Request) {
   try {
+    const jwtSecret = getJwtSecretBytes();
+    if (!jwtSecret) {
+      return NextResponse.json({ error: 'Admin JWT not configured' }, { status: 500 });
+    }
     const { username, password } = await req.json();
 
     if (!username || !password) {
@@ -38,7 +41,7 @@ export async function POST(req: Request) {
       .setProtectedHeader({ alg: 'HS256' })
       .setIssuedAt()
       .setExpirationTime('12h')
-      .sign(JWT_SECRET);
+      .sign(jwtSecret);
 
     // 5. Set HTTP-Only Cookie
     const response = NextResponse.json({ success: true, message: 'Logged in successfully' });

@@ -1,32 +1,78 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
-import { verifyAdminLogin } from '../app/actions/adminLoginAction';
+import { verifyAdminLogin, verifyExistingAdminSession } from '../app/actions/adminLoginAction';
 import { Lock, Eye, EyeOff, ShieldCheck, AlertTriangle, Unlock } from 'lucide-react';
 
 const AdminPanel = dynamic(() => import('./AdminPanel').then(mod => mod.AdminPanel), { ssr: false });
 import { creatorPhotoBase64 } from "../assets/creatorAsset";
 
 export const AdminGate = (props: any) => {
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
+  const [hasStoredSession] = useState<boolean>(() => {
     return typeof window !== 'undefined' ? sessionStorage.getItem('saqib_admin_auth') === 'true' : false;
   });
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
+  const [isCheckingSession, setIsCheckingSession] = useState<boolean>(hasStoredSession);
+  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
 
   const [enteredPin, setEnteredPin] = useState('');
   const [pinError, setPinError] = useState(false);
   const [showPin, setShowPin] = useState(false);
 
+  useEffect(() => {
+    if (!hasStoredSession) return;
+    let active = true;
+    verifyExistingAdminSession()
+      .then((valid) => {
+        if (!active) return;
+        if (valid) {
+          setIsAuthenticated(true);
+        } else {
+          sessionStorage.removeItem('saqib_admin_auth');
+          setIsAuthenticated(false);
+        }
+      })
+      .catch(() => {
+        if (!active) return;
+        sessionStorage.removeItem('saqib_admin_auth');
+        setIsAuthenticated(false);
+      })
+      .finally(() => {
+        if (active) setIsCheckingSession(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [hasStoredSession]);
+
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    const success = await verifyAdminLogin(enteredPin.trim());
-    
-    if (success) {
-      setIsAuthenticated(true);
-      sessionStorage.setItem('saqib_admin_auth', 'true');
-      setPinError(false);
-    } else {
+    if (isSubmitting) return;
+    setIsSubmitting(true);
+    setPinError(false);
+
+    try {
+      const success = await verifyAdminLogin(enteredPin.trim());
+      if (success) {
+        setIsAuthenticated(true);
+        sessionStorage.setItem('saqib_admin_auth', 'true');
+        setPinError(false);
+      } else {
+        setPinError(true);
+      }
+    } catch {
       setPinError(true);
+    } finally {
+      setIsSubmitting(false);
     }
   };
+
+  if (isCheckingSession) {
+    return (
+      <div className="max-w-md mx-auto py-16 px-4 text-center text-xs font-semibold text-gray-500">
+        Verifying admin session...
+      </div>
+    );
+  }
 
   if (isAuthenticated) {
     return <AdminPanel {...props} />;
@@ -96,10 +142,11 @@ export const AdminGate = (props: any) => {
 
           <button
             type="submit"
-            className="w-full py-3 bg-gradient-to-r from-[#00A859] to-[#007F43] hover:from-[#00BA63] hover:to-[#008F4C] text-white font-extrabold text-xs rounded-2xl shadow-lg transition-all cursor-pointer flex items-center justify-center gap-2"
+            disabled={isSubmitting}
+            className="w-full py-3 bg-gradient-to-r from-[#00A859] to-[#007F43] hover:from-[#00BA63] hover:to-[#008F4C] text-white font-extrabold text-xs rounded-2xl shadow-lg transition-all cursor-pointer flex items-center justify-center gap-2 disabled:opacity-60"
           >
             <Unlock className="w-4 h-4" />
-            <span>Unlock Admin Panel</span>
+            <span>{isSubmitting ? 'Verifying...' : 'Unlock Admin Panel'}</span>
           </button>
         </form>
 

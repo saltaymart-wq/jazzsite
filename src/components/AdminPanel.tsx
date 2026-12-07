@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { verifyAdminLogin } from '../app/actions/adminLoginAction';
+import { logoutAdminSession } from '../app/actions/adminLoginAction';
 import { AdminSettings, UserUsageStats } from '../types/admin';
 import { SlipData, SlipProvider } from '../types/slip';
 import { UserProfile, UserPlan } from '../types/auth';
@@ -169,8 +169,13 @@ export const AdminPanel: React.FC<Props> = ({
 
   
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
     sessionStorage.removeItem('saqib_admin_auth');
+    try {
+      await logoutAdminSession();
+    } catch {
+      // Ignore cookie clear errors
+    }
     window.location.reload();
   };
 

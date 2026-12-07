@@ -1,33 +1,15 @@
 'use server';
 import { supabaseAdmin } from '../../lib/supabase-server';
-import { cookies } from 'next/headers';
-
-async function verifyAdmin() {
-  const cookieStore = await cookies();
-  const pin = cookieStore.get('saqib_admin_pin')?.value;
-  
-  if (!pin) {
-    throw new Error('Unauthorized: No admin PIN provided');
-  }
-
-  // Check against DB settings
-  const { data } = await supabaseAdmin.from('admin_settings').select('admin_pin').single();
-  const validPin = data?.admin_pin;
-
-  // We MUST have a valid PIN in DB to compare against.
-  if (!validPin || pin !== validPin) {
-    throw new Error('Unauthorized: Invalid admin PIN');
-  }
-}
+import { verifyAdminPinCookie } from '../../lib/adminAuth';
 
 export async function adminFetchUsers() {
-  await verifyAdmin();
+  await verifyAdminPinCookie();
   const { data, error } = await supabaseAdmin.from('profiles').select('*').order('created_at', { ascending: false });
   return { data, error };
 }
 
 export async function adminUpdateUserPlan(userId: string, newPlan: string, customDailyLimit?: number, expiresAt?: string | null) {
-  await verifyAdmin();
+  await verifyAdminPinCookie();
   const payload: any = { plan: newPlan };
   
   if (expiresAt !== undefined) {
@@ -51,13 +33,13 @@ export async function adminUpdateUserPlan(userId: string, newPlan: string, custo
 }
 
 export async function adminCreateUser(payload: any) {
-  await verifyAdmin();
+  await verifyAdminPinCookie();
   const { error } = await supabaseAdmin.from('profiles').insert([payload]);
   return { error };
 }
 
 export async function adminDeleteUser(userId: string) {
-  await verifyAdmin();
+  await verifyAdminPinCookie();
   const { error } = await supabaseAdmin.from('profiles').delete().eq('id', userId);
   
   if (error) {
@@ -68,13 +50,13 @@ export async function adminDeleteUser(userId: string) {
 }
 
 export async function adminFetchAuditLogs() {
-  await verifyAdmin();
+  await verifyAdminPinCookie();
   const { data, error } = await supabaseAdmin.from('audit_slips').select('*').order('created_at', { ascending: false }).limit(100);
   return { data, error };
 }
 
 export async function adminSaveSettings(payload: any) {
-  await verifyAdmin();
+  await verifyAdminPinCookie();
   const { error } = await supabaseAdmin.from('admin_settings').upsert({ id: 'global', ...payload });
   return { error };
 }
